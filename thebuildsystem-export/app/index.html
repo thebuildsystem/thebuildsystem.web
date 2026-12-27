@@ -12,15 +12,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TBS Plan">
 <style>
-:root{color-scheme:light;--bg:#fff;--panel:#f4f4f2;--ink:#292929;--muted:#666662;--line:#dfdfda;--lime:#d9f24a;--font:"Helvetica Neue",Helvetica,Arial,sans-serif}
+:root{color-scheme:dark;--bg:#0c0c0b;--page-ink:#f3f3ef;--page-muted:#96968f;--panel:#f4f4f2;--ink:#292929;--muted:#666662;--line:#dfdfda;--lime:#d9f24a;--font:"Helvetica Neue",Helvetica,Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--page-ink);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}
 h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4{font-weight:500;letter-spacing:-.02em;line-height:1.1}
-h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:20px}small,.m{font-size:13.5px;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:20px}small,.m{font-size:13.5px;color:var(--page-muted)}
+.hero,.panel,.meal,.sc2,tr.cat td,#v-alimentos tbody tr,.ph,.he,.ck,.add,.x,.chips button{color:var(--ink)}
+.hero .m,.hero small,.panel .m,.panel small,.meal .m,.meal small,.sc2 .m,.sc2 small{color:var(--muted)}
+#tline a{color:var(--ink)}
+.tb label,.who label,.hab>div:first-child label{color:var(--page-muted)}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-input,select,textarea{width:100%;font-size:16px;background:#fff;color:var(--ink);border:1px solid #c9c9c3;border-radius:10px;padding:9px 12px;min-height:44px}
-label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+input,select,textarea{width:100%;font-size:16px;background:#fff;color:var(--ink);border:1px solid #c9c9c3;border-radius:10px;padding:9px 12px;min-height:44px;color-scheme:light}
+label{display:grid;gap:4px;font-size:13.5px;color:var(--page-muted)}
+.hero label,.panel label,.meal label,.sc2 label{color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--lime);border:1px solid var(--ink);border-radius:99px;font-weight:600;font-size:15px;padding:9px 18px;min-height:44px}
 .ghost{background:#fff;font-weight:500}.btn:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}.dark :focus-visible{outline-color:var(--lime)}
@@ -38,7 +43,8 @@ label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
 
 <style>
 header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5;padding-top:env(safe-area-inset-top,0px)}
-header .wrap{display:flex;align-items:center;gap:16px;height:60px}.logo{font-weight:700;letter-spacing:-.03em;font-size:19px;flex:1}
+header .wrap{display:flex;align-items:center;gap:16px;height:60px}.logo{font-weight:700;letter-spacing:-.03em;font-size:19px;flex:1;color:var(--ink)}
+#lang{color:var(--ink)}
 header nav{display:flex;gap:4px}header nav a{display:grid;place-items:center;min-height:44px;padding:0 15px;border-radius:99px;text-decoration:none;color:var(--muted);font-size:15px}header nav a[aria-current]{background:var(--ink);color:#fff;font-weight:600}
 #lang{border:0;background:none;min-height:44px;min-width:44px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 main{padding-bottom:60px}
@@ -51,16 +57,23 @@ main{padding-bottom:60px}
 <main class="wrap">
 <!-- ============ PLAN ============ -->
 <style>
-.hero{margin-top:18px;background:var(--ink);color:#fff;border-radius:28px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,36px);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:var(--lime);opacity:.08;pointer-events:none}
-.dark .kin input{font-size:clamp(60px,10vw,96px);font-weight:600;letter-spacing:-.045em;border:0;border-bottom:3px solid var(--lime);border-radius:0;background:none;color:#fff;padding:0;width:4.2ch;min-height:0;line-height:1.02}
-.kin{display:flex;align-items:baseline;gap:12px;margin:14px 0 8px}.kin span{font-size:20px;color:#d0d0cb}
-.cfg{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:18px}.dark input,.dark select{background:#343432;border-color:#5a5a56;color:#fff}
+.cover{position:relative;border-radius:28px;overflow:hidden;height:210px;background:linear-gradient(135deg,#2e2e2c,#1a1a19);box-shadow:0 10px 30px rgba(0,0,0,.14)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(.2) contrast(1.05) brightness(.95)}
+.cover .coverPh{position:absolute;inset:0;display:none;place-items:center;color:#9a9a93;font-size:14px;font-weight:600;text-align:center;padding:0 20px;background:none;border:0}
+.cover.empty .coverPh{display:grid}.cover.empty img{display:none}
+.cover .coverOverlay{position:absolute;inset:auto 0 0 0;padding:16px 20px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72))}
+.cover .coverOverlay b{color:#fff;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.coverBtn{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:99px;background:rgba(20,20,19,.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.3);color:#fff;display:grid;place-items:center;min-height:0}
+.hero{margin-top:-34px;background:var(--ink);color:#fff;border-radius:28px;padding:clamp(18px,3vw,30px);padding-top:clamp(34px,5vw,46px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,36px);position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.16)}
+.hero{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 54px rgba(0,0,0,.5),0 10px 30px rgba(217,242,74,.1)}
+.kin input{font-size:clamp(60px,10vw,96px);font-weight:600;letter-spacing:-.045em;border:0;border-bottom:3px solid var(--lime);border-radius:0;background:none;color:var(--ink);padding:0;width:4.2ch;min-height:0;line-height:1.02}
+.kin{display:flex;align-items:baseline;gap:12px;margin:14px 0 8px}.kin span{font-size:20px;color:var(--muted)}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:18px}
 #cust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-#mac{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:20px;align-items:center;background:#343432;border-radius:22px;padding:20px}
-.rw{position:relative}.ring{width:100%;display:block}.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.rc b{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1}.rc span{color:#d0d0cb;font-size:14px}
-.mx{display:grid;gap:12px}.mrow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center}.mrow>i{width:14px;height:14px;border-radius:4px;outline:1px solid #ffffff40}.mrow strong{font-size:26px;font-weight:600;letter-spacing:-.02em;display:block;line-height:1.1}.mrow span{color:#d0d0cb;font-size:14px}.mrow em{font-style:normal;font-size:15px;color:#fff}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;border-top:1px solid #4d4d49;padding-top:12px;font-size:13px;color:#d0d0cb}.facts b{color:var(--lime);font-size:15px;font-weight:600}
+#mac{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:20px;align-items:center;background:#fafaf8;border:1px solid var(--line);border-radius:24px;padding:20px}
+.rw{position:relative}.ring{width:100%;display:block}.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.rc b{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1;color:var(--ink)}.rc span{color:var(--muted);font-size:14px}
+.mx{display:grid;gap:12px}.mrow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center}.mrow>i{width:14px;height:14px;border-radius:4px;outline:1px solid rgba(0,0,0,.12)}.mrow strong{font-size:26px;font-weight:600;letter-spacing:-.02em;display:block;line-height:1.1;color:var(--ink)}.mrow span{color:var(--muted);font-size:14px}.mrow em{font-style:normal;font-size:15px;color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.facts span{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:12.5px;color:var(--muted);line-height:1.3}.facts b{display:block;color:var(--ink);font-size:19px;font-weight:600;letter-spacing:-.02em;margin-bottom:2px}
 #tline{display:flex;gap:6px;margin-top:16px}#tline a{color:inherit;min-width:0;background:var(--panel);border-radius:16px;padding:12px 14px;text-decoration:none;display:grid;gap:2px;border-top:4px solid var(--lime)}#tline span{font-size:13px;color:var(--muted)}#tline b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tline small{font-size:13px}
 .meals{display:grid;gap:18px}
 .meal{background:var(--panel);border-radius:26px;padding:16px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start;scroll-margin-top:80px}
@@ -83,7 +96,16 @@ main{padding-bottom:60px}
 @media(max-width:560px){#mac{grid-template-columns:minmax(0,1fr)}.rw{width:180px;margin:auto}.items,.sup,.guide,.shop,.facts{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="v-plan">
- <div class="hero dark">
+ <div class="cover empty" id="coverWrap">
+  <input type="file" id="coverInput" accept="image/*" hidden>
+  <img id="coverImg" alt="">
+  <span class="coverPh" data-t>Tocá para agregar tu foto</span>
+  <div class="coverOverlay"><b id="coverName"></b></div>
+  <button class="coverBtn" id="coverBtn" data-a="Cambiar foto" aria-label="Cambiar foto">
+   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
+  </button>
+ </div>
+ <div class="hero">
   <div>
    <span class="tag" data-t>Tu plan del día</span>
    <label class="kin" for="kcal"><input id="kcal" inputmode="numeric" autocomplete="off" aria-label="Kcal"><span data-t>kcal por día</span></label>
@@ -206,7 +228,7 @@ tr.cat td{background:var(--panel);font-weight:600;padding-block:10px}
 
 <style>#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:12px 20px;z-index:9;font-size:15px;max-width:calc(100vw - 24px)}</style>
 <div id="toast" role="status" hidden></div>
-<footer class="wrap" style="border-top:1px solid var(--line);padding-block:22px 40px;font-size:13.5px;color:var(--muted)"><b style="color:var(--ink)">thebuildsystem</b> · <span data-t>Herramienta para clientes. No reemplaza la indicación de un profesional de la salud.</span></footer>
+<footer class="wrap" style="border-top:1px solid rgba(255,255,255,.08);padding-block:22px 40px;font-size:13.5px;color:var(--page-muted)"><b style="color:var(--page-ink)">thebuildsystem</b> · <span data-t>Herramienta para clientes. No reemplaza la indicación de un profesional de la salud.</span></footer>
 
 <script>
 // id|es|en|cat|P,C,F,kcal,azúcar,fibra por 100 g (cocido si aplica)|porción a 2000 kcal|paso|medida es,en,g|dibujo|azúcar agregado|crudo por g cocido
@@ -313,7 +335,7 @@ const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d},monday=d=>add(d,-((d.getDay()+6)%7));
 let uid=0;const nid=()=>'h'+Date.now().toString(36)+(uid++);
 const baseHabits=()=>BASE.map((b,i)=>({id:nid(),b:i,p:b[2],from:b[3]}));
-const freshH=()=>({name:'',start:iso(monday(today())),habits:baseHabits(),checks:{},meas:[],ci:{}});
+const freshH=()=>({name:'',photo:null,start:iso(monday(today())),habits:baseHabits(),checks:{},meas:[],ci:{}});
 const fresh=()=>({lang:/^en/.test(navigator.language)?'en':'es',kcal:2000,kg:75,goal:'keep',mode:'auto',cm:{p:150,c:220,f:65},nm:4,pick:{},over:{},h:freshH()});
 let S=fresh();
 const pilIdx=p=>{const i=PIL.findIndex(x=>x.includes(p));return i<0?4:i};
@@ -326,7 +348,7 @@ const nm=f=>en()?f.en:f.es;
 let tm;const toast=m=>{const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,3000)};
 const copy=async(t,el)=>{try{await navigator.clipboard.writeText(t);toast(L('Copiado','Copied'))}catch{if(el){el.focus();el.select?.()}toast(L('Seleccioná el texto y copialo','Select the text and copy it'))}};
 
-const EN={'Mi plan':'My plan','Alimentos':'Foods','Hábitos':'Habits','Progreso':'Progress','Tu plan del día':'Your daily plan','kcal por día':'kcal per day','Poné las calorías que te dio tu coach. Todo lo demás se calcula solo.':'Enter the calories your coach gave you. Everything else is calculated for you.','Tu peso (kg)':'Your weight (kg)','Comidas por día':'Meals per day','Objetivo':'Goal','Macros':'Macros','Proteína (g)':'Protein (g)','Carbos (g)':'Carbs (g)','Grasas (g)':'Fat (g)','Tus platos de hoy':"Today's plates",'Cambiá cualquier alimento en el menú de abajo y las cantidades se recalculan. Los dibujos muestran cómo se arma el plato; las cantidades son las que valen.':'Swap any food in the menus below and the amounts recalculate. The drawings show how to build the plate; the amounts are what count.','Hidratación y suplementos':'Hydration and supplements','Valores de referencia para adultos sanos. Si tomás medicación o tenés alguna condición, consultalo con tu médico antes de sumar suplementos.':'Reference values for healthy adults. If you take medication or have a health condition, check with your doctor before adding supplements.',
+const EN={'Tocá para agregar tu foto':'Tap to add your photo','Cambiar foto':'Change photo','Mi plan':'My plan','Alimentos':'Foods','Hábitos':'Habits','Progreso':'Progress','Tu plan del día':'Your daily plan','kcal por día':'kcal per day','Poné las calorías que te dio tu coach. Todo lo demás se calcula solo.':'Enter the calories your coach gave you. Everything else is calculated for you.','Tu peso (kg)':'Your weight (kg)','Comidas por día':'Meals per day','Objetivo':'Goal','Macros':'Macros','Proteína (g)':'Protein (g)','Carbos (g)':'Carbs (g)','Grasas (g)':'Fat (g)','Tus platos de hoy':"Today's plates",'Cambiá cualquier alimento en el menú de abajo y las cantidades se recalculan. Los dibujos muestran cómo se arma el plato; las cantidades son las que valen.':'Swap any food in the menus below and the amounts recalculate. The drawings show how to build the plate; the amounts are what count.','Hidratación y suplementos':'Hydration and supplements','Valores de referencia para adultos sanos. Si tomás medicación o tenés alguna condición, consultalo con tu médico antes de sumar suplementos.':'Reference values for healthy adults. If you take medication or have a health condition, check with your doctor before adding supplements.',
 'Tabla de alimentos':'Food table','Tus alimentos, en porciones para tu plan':'Your foods, in portions for your plan','Cambiá las calorías y las porciones se ajustan. Podés escribir otros gramos en cualquier fila: se marca en lima y los valores cambian.':'Change the calories and the portions adjust. You can type other grams in any row: it turns lime and the values update.','Kcal del plan':'Plan kcal','Buscar':'Search','Volver a las porciones del plan':'Reset to plan portions','Copiar para Excel':'Copy for Excel','Valores aproximados por 100 g, del alimento cocido cuando corresponde. Si el envase dice otra cosa, vale el envase. «agreg.» marca alimentos que suelen traer azúcar agregado.':'Approximate values per 100 g, for cooked food where relevant. If the label says otherwise, trust the label. "added" marks foods that usually contain added sugar.',
 'Cambio de hábitos':'Habit change','Tu tablero diario':'Your daily board','Tildás tus hábitos cada noche. El lunes copiás el resumen en Progreso y se lo mandás a tu coach.':'Tick off your habits every night. On Monday, copy the summary in Progress and send it to your coach.','Tu nombre':'Your name','Empezaste el':'Start date','Día anterior':'Previous day','Día siguiente':'Next day','La semana completa':'The whole week','Si un día te olvidaste de tildar, lo completás acá. La meta es 8 de cada 10 hábitos la mayoría de los días, no la perfección.':"Forgot to tick a day? Fill it in here. The goal is 8 out of 10 habits most days, not perfection.",'Semana':'Week','Mis hábitos':'My habits','Vienen 10 hábitos base que se suman por fases: 4 desde la semana 1, 3 más desde la 5 y los últimos 3 desde la 9. Cambiá, agregá o sacá los que acuerdes con tu coach. Hasta 12.':'There are 10 base habits added in phases: 4 from week 1, 3 more from week 5 and the last 3 from week 9. Change, add or remove whatever you agree on with your coach. Up to 12.','+ Agregar hábito':'+ Add habit','Volver a la lista base':'Reset to base list','Si borrás un hábito, se borra también lo que tildaste de ese hábito.':'Deleting a habit also deletes everything you ticked for it.','Pocos hábitos primero, más cuando salen solos':'A few habits first, more once they stick','Querer cambiar todo el lunes es la forma más rápida de abandonar el jueves. Por eso los hábitos se suman en tres fases de cuatro semanas.':"Trying to change everything on Monday is the fastest way to quit by Thursday. That's why habits are added in three four-week phases.",
 'Tu constancia, semana a semana':'Your consistency, week by week','Constancia por semana':'Consistency per week','Cada hábito, desde que empezaste':'Each habit, since you started','La línea punteada marca la meta del 80 %. En lima, las semanas en que llegaste.':'The dotted line marks the 80% goal. Lime bars are the weeks you hit it.','Medidas':'Measurements','Medite en la semana 0, 6 y 12, o cuando te lo pida tu coach. Misma hora, en ayunas, la cinta en el mismo lugar.':'Measure in weeks 0, 6 and 12, or whenever your coach asks. Same time, fasted, tape in the same spot.','+ Nueva medición':'+ New measurement','Cintura a la altura del ombligo. Cadera en la parte más ancha. Muslo y brazo derechos, en el punto más grueso.':'Waist at belly-button height. Hips at the widest point. Right thigh and right arm at the thickest point.','Check-in del lunes':'Monday check-in','Los hábitos y tu plan se suman solos. Completá el resto, copiá el resumen y mandáselo a tu coach.':'Your habits and plan are added automatically. Fill in the rest, copy the summary and send it to your coach.','Peso en ayunas, 3 mañanas (kg)':'Fasted weight, 3 mornings (kg)','Cómo te fue (lo bueno, lo que costó, dudas)':'How it went (wins, struggles, questions)','Resumen para tu coach':'Summary for your coach','Copiar resumen':'Copy summary','Tus datos':'Your data','Todo queda guardado solo en este dispositivo y navegador. Copiá una copia de seguridad cada tanto y guardala en tus notas.':'Everything is saved only on this device and browser. Copy a backup every now and then and keep it in your notes.','Copiar copia de seguridad':'Copy backup','Restaurar una copia':'Restore a backup','Restaurar':'Restore','Borrar todo':'Delete everything','Herramienta para clientes. No reemplaza la indicación de un profesional de la salud.':"Client tool. It doesn't replace advice from a health professional."};
@@ -454,7 +476,7 @@ const ROLE={p:['Proteína','Protein','#292929'],c:['Carbohidrato','Carb','#c5dd3
 const TIPS={des:['Si entrenás temprano, comé esto 60 a 90 minutos antes o justo después.','If you train early, eat this 60 to 90 minutes before or right after.'],med:['Buena colación para llevar: armala la noche anterior.','A good snack to take with you: pack it the night before.'],alm:['Cociná el doble de proteína y carbo, y guardá la mitad para mañana.','Cook double the protein and carbs, and save half for tomorrow.'],mer:['Si entrenás a la tarde, esta es tu comida pre-entreno.','If you train in the afternoon, this is your pre-workout meal.'],cen:['Cena liviana en grasas y con verdura para dormir mejor.','A dinner lighter in fat with veggies helps you sleep better.']};
 const MC=['#292929','#c5dd3a','#a9a9a2'];
 let shopDays=7;
-function plan(){const M=macros();pid=0;
+function plan(){const M=macros();pid=0;renderCover();
  setv('kcal',S.mode==='coach'?M.k:S.kcal);$('kcal').readOnly=S.mode==='coach';setv('kg',S.kg?F(S.kg,1):'');$('nm').value=S.nm;
  $('goal').innerHTML=[['cut','Perder grasa','Lose fat'],['keep','Mantener','Maintain'],['gain','Ganar músculo','Build muscle']].map(([v,e,n])=>`<button data-g="${v}" aria-pressed="${S.goal===v}" ${S.mode==='coach'?'disabled':''}>${L(e,n)}</button>`).join('');
  $('mode').innerHTML=[['auto','Calcular solos','Auto'],['coach','Los de mi coach','From my coach']].map(([v,e,n])=>`<button data-md="${v}" aria-pressed="${S.mode===v}">${L(e,n)}</button>`).join('');
@@ -486,6 +508,12 @@ function plan(){const M=macros();pid=0;
   [L('Creatina','Creatine'),'3–5 g',`<p class="m">${L('Monohidrato, todos los días, con cualquier comida y también los días de descanso. No hace falta carga.','Monohydrate, every day, with any meal, rest days included. No loading phase needed.')}</p>`],
   [L('Proteína en polvo','Protein powder'),'1 scoop',`<p class="m">${L('Unos 23 g de proteína. Usala cuando no llegás con comida, por ejemplo después de entrenar.','About 23 g of protein. Use it when food alone doesn\'t get you there, for example after training.')}</p>`]].map(([a,b,c])=>`<div class="panel"><h3>${a}</h3><div class="v">${b}</div>${c}</div>`).join('');
  $('guide').innerHTML=[[L('Pesá en cocido','Weigh it cooked'),L('Los gramos del plan son del alimento cocido. Al lado te damos el peso en crudo para cocinar. La avena, el pan, los frutos secos y las frutas se pesan como vienen.','Plan grams are for cooked food. We show the raw weight next to it so you can cook. Oats, bread, nuts and fruit are weighed as they come.')],[L('Intercambiá sin culpa','Swap freely'),L('Cambiá cualquier alimento en el menú del plato y las cantidades se ajustan para que sigas en tus macros.','Swap any food in the plate menu and the amounts adjust so you stay on your macros.')],[L('Si comés afuera','Eating out'),L('Proteína del tamaño de tu palma, carbo del tamaño de tu puño, grasa del tamaño de tu pulgar y medio plato de verdura.','Protein the size of your palm, carbs the size of your fist, fat the size of your thumb and half a plate of veggies.')],[L('Alrededor del entreno','Around training'),L('Carbo y proteína 1 a 3 horas antes. Después, 20 a 40 g de proteína en la comida siguiente.','Carbs and protein 1 to 3 hours before. Afterwards, 20 to 40 g of protein at your next meal.')]].map(([a,b],i)=>`<div class="panel"><span class="gi">${i+1}</span><h3>${a}</h3><p class="m">${b}</p></div>`).join('')}
+function renderCover(){const p=H().photo;$('coverWrap').classList.toggle('empty',!p);$('coverImg').src=p||'';$('coverName').textContent=H().name||''}
+$('coverWrap').addEventListener('click',e=>{if(!e.target.closest('.coverBtn')&&$('coverWrap').classList.contains('empty'))return void $('coverInput').click()});
+$('coverBtn').onclick=()=>$('coverInput').click();
+$('coverInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{let w=img.width,h=img.height;const MAX=640;if(w>MAX){h=Math.round(h*MAX/w);w=MAX}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);H().photo=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(url);save();renderCover()};
+ img.onerror=()=>URL.revokeObjectURL(url);img.src=url;e.target.value=''};
 const setv=(i,v)=>{const e=$(i);if(document.activeElement!==e)e.value=v??''};
 $('kcal').oninput=e=>{const v=num(e.target.value);if(v>=800&&v<=6000){S.kcal=Math.round(v);save();plan()}};$('kcal').onchange=e=>{const v=num(e.target.value);S.kcal=Math.round(Math.min(6000,Math.max(800,v||S.kcal)));e.target.value=S.kcal;save();plan()};
 $('kg').onchange=e=>{const v=num(e.target.value);S.kg=v>=30&&v<=300?v:0;save();plan()};$('nm').onchange=e=>{S.nm=+e.target.value;save();plan()};
