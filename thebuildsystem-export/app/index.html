@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>thebuildsystem · Plan</title>
+<meta name="claude:search" content="App para clientes de coaching que arma un plan de comidas a partir de las calorías del día: reparte proteínas, carbohidratos y grasas por comida, da los gramos de cada alimento y dibuja cómo se ve cada plato. Incluye una lista de compras, intercambios, una tabla de alimentos tipo planilla que se recalcula con las calorías, hidratación y suplementos, un tablero de hábitos diarios, medidas y resumen semanal. Blanco, tinta oscura y acento lima, en español e inglés.">
+<meta name="theme-color" content="#292929">
+<link rel="manifest" href="/app/manifest.json">
+<link rel="icon" href="/app/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/app/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/app/icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TBS Plan">
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#f4f4f2;--ink:#292929;--muted:#666662;--line:#dfdfda;--lime:#d9f24a;--font:"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4{font-weight:500;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:20px}small,.m{font-size:13.5px;color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input,select,textarea{width:100%;font-size:16px;background:#fff;color:var(--ink);border:1px solid #c9c9c3;border-radius:10px;padding:9px 12px;min-height:44px}
+label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--lime);border:1px solid var(--ink);border-radius:99px;font-weight:600;font-size:15px;padding:9px 18px;min-height:44px}
+.ghost{background:#fff;font-weight:500}.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.dark :focus-visible{outline-color:var(--lime)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.panel{background:var(--panel);border-radius:20px;padding:20px}.dark{background:var(--ink);color:#fff}.dark .m,.dark small,.dark label{color:#d0d0cb}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.tag{display:inline-block;background:var(--lime);color:var(--ink);font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid #c9c9c3;background:#fff;border-radius:99px;min-height:40px;padding:0 14px;font-size:14.5px}
+.chips [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.dark .chips button{background:none;color:#fff;border-color:#6a6a66}.dark .chips [aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.bar{height:10px;border-radius:99px;background:#dcdcd6;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}.dark .bar{background:#4d4d49}.dark .bar i{background:var(--lime)}
+.sec{padding-block:30px;border-top:1px solid var(--line)}.sec:first-child{border:0;padding-top:20px}
+.head{display:flex;gap:16px 30px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}.head p{max-width:60ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5;padding-top:env(safe-area-inset-top,0px)}
+header .wrap{display:flex;align-items:center;gap:16px;height:60px}.logo{font-weight:700;letter-spacing:-.03em;font-size:19px;flex:1}
+header nav{display:flex;gap:4px}header nav a{display:grid;place-items:center;min-height:44px;padding:0 15px;border-radius:99px;text-decoration:none;color:var(--muted);font-size:15px}header nav a[aria-current]{background:var(--ink);color:#fff;font-weight:600}
+#lang{border:0;background:none;min-height:44px;min-width:44px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+main{padding-bottom:60px}
+@media(max-width:760px){header nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:6}header nav a{flex:1;padding:0 4px;font-size:14px}main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}}
+</style>
+<header><div class="wrap"><div class="logo">thebuildsystem</div>
+<nav><a href="#plan" data-t>Mi plan</a><a href="#alimentos" data-t>Alimentos</a><a href="#habitos" data-t>Hábitos</a><a href="#progreso" data-t>Progreso</a></nav>
+<button id="lang" aria-label="Language / Idioma">EN</button></div></header>
+
+<main class="wrap">
+<!-- ============ PLAN ============ -->
+<style>
+.hero{margin-top:18px;background:var(--ink);color:#fff;border-radius:28px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,36px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:var(--lime);opacity:.08;pointer-events:none}
+.dark .kin input{font-size:clamp(60px,10vw,96px);font-weight:600;letter-spacing:-.045em;border:0;border-bottom:3px solid var(--lime);border-radius:0;background:none;color:#fff;padding:0;width:4.2ch;min-height:0;line-height:1.02}
+.kin{display:flex;align-items:baseline;gap:12px;margin:14px 0 8px}.kin span{font-size:20px;color:#d0d0cb}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:18px}.dark input,.dark select{background:#343432;border-color:#5a5a56;color:#fff}
+#cust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#mac{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:20px;align-items:center;background:#343432;border-radius:22px;padding:20px}
+.rw{position:relative}.ring{width:100%;display:block}.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.rc b{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1}.rc span{color:#d0d0cb;font-size:14px}
+.mx{display:grid;gap:12px}.mrow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center}.mrow>i{width:14px;height:14px;border-radius:4px;outline:1px solid #ffffff40}.mrow strong{font-size:26px;font-weight:600;letter-spacing:-.02em;display:block;line-height:1.1}.mrow span{color:#d0d0cb;font-size:14px}.mrow em{font-style:normal;font-size:15px;color:#fff}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;border-top:1px solid #4d4d49;padding-top:12px;font-size:13px;color:#d0d0cb}.facts b{color:var(--lime);font-size:15px;font-weight:600}
+#tline{display:flex;gap:6px;margin-top:16px}#tline a{color:inherit;min-width:0;background:var(--panel);border-radius:16px;padding:12px 14px;text-decoration:none;display:grid;gap:2px;border-top:4px solid var(--lime)}#tline span{font-size:13px;color:var(--muted)}#tline b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tline small{font-size:13px}
+.meals{display:grid;gap:18px}
+.meal{background:var(--panel);border-radius:26px;padding:16px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start;scroll-margin-top:80px}
+.pl svg{width:100%;height:auto;display:block;border-radius:18px}
+.mt{display:flex;justify-content:space-between;gap:12px;align-items:start;padding-top:6px}.mt h3{font-size:clamp(24px,3vw,30px);margin-top:2px}.mk{text-align:right;font-size:14px;color:var(--muted)}.mk b{font-size:30px;color:var(--ink);font-weight:600;letter-spacing:-.02em}.mk span{display:block;font-size:12.5px;font-weight:600;margin-top:4px;padding:2px 9px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--ink)}.mk span.ok{background:var(--lime);border-color:var(--ink)}
+.sbar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:12px;background:#fff}
+.mm{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px;color:var(--muted)}.mm i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.it{background:#fff;border-radius:16px;padding:12px;display:grid;gap:6px;align-content:start}.ih{display:flex;align-items:center;gap:7px}.ih i{width:9px;height:9px;border-radius:50%}.ih small{font-size:12.5px}
+.ig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.ig b{font-size:24px;font-weight:600;letter-spacing:-.02em}.ig span{font-size:13.5px;color:var(--muted)}
+.it select{min-height:42px;padding:6px 10px;font-size:15px;font-weight:500;border-color:var(--line)}
+.tip{margin-top:12px;font-size:14px;padding:10px 14px;border-radius:12px;background:#fff;border-left:4px solid var(--lime)}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sc2{background:var(--panel);border-radius:18px;padding:16px}.sc2 h4{display:flex;gap:8px;align-items:center;font-size:17px;margin-bottom:8px}.sc2 h4 i,.eh i,.dot{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}
+.sl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);font-size:15px;cursor:pointer}.sl input{width:20px;height:20px;min-height:0;accent-color:var(--ink)}.sl small{grid-column:2/-1}.sl:has(input:checked) span{text-decoration:line-through;color:var(--muted)}
+.sup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.sup .panel{display:grid;gap:8px;align-content:start}.sup .v{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.drink{display:flex;gap:4px;flex-wrap:wrap}.drink i{width:16px;height:26px;border:2px solid var(--ink);border-top:0;border-radius:0 0 5px 5px;background:linear-gradient(to top,var(--lime) 75%,transparent 75%)}
+.guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.guide .panel{display:grid;gap:8px;align-content:start}.gi{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--lime);display:grid;place-items:center;font-weight:700}
+@media(max-width:1000px){.meal{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.items{grid-template-columns:minmax(0,1fr)}.sup,.guide{grid-template-columns:1fr 1fr}.shop{grid-template-columns:1fr 1fr}}
+@media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}}@media(max-width:800px){.meal{grid-template-columns:minmax(0,1fr)}.items{grid-template-columns:1fr 1fr}#tline{overflow-x:auto}#tline a{flex:1 0 120px!important}}
+@media(max-width:560px){#mac{grid-template-columns:minmax(0,1fr)}.rw{width:180px;margin:auto}.items,.sup,.guide,.shop,.facts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-plan">
+ <div class="hero dark">
+  <div>
+   <span class="tag" data-t>Tu plan del día</span>
+   <label class="kin" for="kcal"><input id="kcal" inputmode="numeric" autocomplete="off" aria-label="Kcal"><span data-t>kcal por día</span></label>
+   <p class="m" data-t>Poné las calorías que te dio tu coach. Todo lo demás se calcula solo.</p>
+   <div class="cfg"><label><span data-t>Tu peso (kg)</span><input id="kg" inputmode="decimal" autocomplete="off"></label><label><span data-t>Comidas por día</span><select id="nm"><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div>
+   <div style="margin-top:14px"><span class="m" data-t>Objetivo</span><div class="chips" id="goal" style="margin-top:6px"></div></div>
+   <div style="margin-top:14px"><span class="m" data-t>Macros</span><div class="chips" id="mode" style="margin-top:6px"></div></div>
+   <div id="cust"><label><span data-t>Proteína (g)</span><input id="cP" inputmode="numeric"></label><label><span data-t>Carbos (g)</span><input id="cC" inputmode="numeric"></label><label><span data-t>Grasas (g)</span><input id="cF" inputmode="numeric"></label></div>
+  </div>
+  <div id="mac"></div>
+ </div>
+ <div id="tline" role="navigation" aria-label="Comidas"></div>
+
+ <div class="sec" style="border:0;padding-top:30px">
+  <div class="head"><div><span class="tag" data-t>Tus platos de hoy</span><h2 style="margin-top:10px" data-t>Tu día, comida por comida</h2></div><p class="m" data-t>Cambiá cualquier alimento en su menú y las cantidades se recalculan para que sigas en tus macros. Los gramos son del alimento cocido; al lado tenés el peso en crudo.</p></div>
+  <div class="meals" id="meals"></div>
+ </div>
+
+ <div class="sec"><div class="head"><div><span class="tag" data-t>Lista de compras</span><h2 style="margin-top:10px" data-t>Para tu semana</h2></div><div class="chips" id="sdays"></div></div><div class="shop" id="shop"></div><p class="m" style="margin-top:10px" data-t>Cantidades para comprar, en crudo cuando hay que cocinarlo. Tildá lo que ya tenés.</p></div>
+
+ <div class="sec"><div class="head"><h2 data-t>Hidratación y suplementos</h2><p class="m" data-t>Valores de referencia para adultos sanos. Si tomás medicación o tenés alguna condición, consultalo con tu médico antes de sumar suplementos.</p></div><div class="sup" id="sup"></div></div>
+
+ <div class="sec"><div class="head"><div><span class="tag" data-t>Guía rápida</span><h2 style="margin-top:10px" data-t>Cómo usar tu plan</h2></div></div><div class="guide" id="guide"></div></div>
+</section>
+
+<!-- ============ ALIMENTOS ============ -->
+<style>
+.ex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:26px}.eh{display:flex;align-items:center;gap:8px}.ex ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:0}.ex li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}.ex li b{font-weight:600}.ex li em{grid-column:1/-1;font-style:normal;font-size:12.5px;color:var(--muted)}
+.tb{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.tb label{width:150px}.tb .s{flex:1;min-width:200px}.chips i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.scroll{overflow-x:auto;border-radius:18px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:980px}
+th{background:var(--ink);color:#fff;font-weight:500;font-size:13.5px;padding:0;text-align:right;white-space:nowrap}th button{border:0;background:none;color:inherit;width:100%;text-align:inherit;padding:12px 10px;min-height:46px}th:first-child,td:first-child{text-align:left}
+td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;position:relative}td .dot{margin-right:8px;vertical-align:-1px;width:10px;height:10px}
+td input{width:84px;min-height:38px;padding:5px 8px;text-align:right}td.ed input{border-color:var(--ink);background:#f6fbd6}
+.cb{position:absolute;right:6px;bottom:5px;height:3px;width:calc(var(--w)*.6);max-width:60%;background:#e7e7e1;border-radius:2px}.hp{font-weight:600}.hp .cb{background:var(--lime)}
+tr.cat td{background:var(--panel);font-weight:600;padding-block:10px}
+.add{font-size:11px;font-weight:700;background:#fff;border:1px solid var(--ink);border-radius:99px;padding:1px 6px;margin-left:6px}
+@media(max-width:640px){#v-alimentos table{min-width:0}#v-alimentos thead{display:none}#v-alimentos .scroll{border:0;overflow:visible}#v-alimentos tbody{display:grid;gap:10px}
+#v-alimentos tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;background:var(--panel);border-radius:16px;padding:12px 14px}
+#v-alimentos td{display:grid;border:0;padding:0;text-align:left;white-space:normal;font-size:15px;background:none!important}
+#v-alimentos td::before{content:attr(data-l);font-size:12px;color:var(--muted)}
+#v-alimentos td:first-child{grid-column:1/-1;font-weight:600;font-size:16px;display:block}#v-alimentos tr.cat td{display:block}#v-alimentos td:first-child::before{display:none}
+#v-alimentos td:nth-child(4){grid-column:span 2}#v-alimentos td input{width:100%}.cb{display:none}
+#v-alimentos tr.cat{background:none;padding:8px 0 0}#v-alimentos tr.cat td{font-size:18px}
+#v-alimentos td:empty{display:none}}
+@media(max-width:900px){.ex{grid-template-columns:1fr 1fr}}@media(max-width:520px){.ex{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-alimentos" hidden>
+ <div class="sec">
+  <div class="head"><div><span class="tag" id="tN"></span><h1 style="margin-top:10px" data-t>Tus alimentos, en porciones para tu plan</h1></div><p class="m" data-t>Cambiá las calorías y las porciones se ajustan. Podés escribir otros gramos en cualquier fila: se marca en lima y los valores cambian.</p></div>
+  <h2 data-t>Intercambios</h2><p class="m" style="margin:4px 0 12px" data-t>Qué cantidad equivale a una porción</p>
+  <div class="ex" id="ex"></div>
+  <div class="tb"><label><span data-t>Kcal del plan</span><input id="tK" inputmode="numeric" autocomplete="off"></label><label class="s"><span data-t>Buscar</span><input id="tQ" type="search" autocomplete="off"></label></div>
+  <div class="tb"><div class="chips" id="tC"></div></div>
+  <div class="tb"><button class="btn ghost" id="tPer"></button><button class="btn ghost" id="tReset" data-t>Volver a las porciones del plan</button><button class="btn" id="tCopy" data-t>Copiar para Excel</button></div>
+  <div class="scroll"><table><thead id="tH"></thead><tbody id="tB"></tbody></table></div>
+  <p class="m" style="margin-top:12px" data-t>Valores aproximados por 100 g, del alimento cocido cuando corresponde. Si el envase dice otra cosa, vale el envase. «agreg.» marca alimentos que suelen traer azúcar agregado.</p>
+ </div>
+</section>
+
+<!-- ============ HÁBITOS ============ -->
+<style>
+.hab{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start;margin-top:20px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.pct{display:flex;align-items:center;gap:14px;margin-top:20px}.pct b{font-size:56px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.dnav{display:flex;align-items:center;gap:10px;margin-bottom:14px}.dnav div{flex:1;text-align:center}.dnav button{width:44px;height:44px;border-radius:99px;border:1px solid #6a6a66;background:none;color:#fff;font-size:18px}.dnav button:disabled{opacity:.3}
+.tl{display:grid;gap:8px}.ti{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:#343432;border:1px solid #3f3f3c;border-radius:14px;padding:10px 12px;color:#fff;min-height:58px}
+.ti .bx{width:34px;height:34px;border-radius:10px;border:1.5px solid #6a6a66;display:grid;place-items:center;font-weight:700;color:var(--ink)}.ti[aria-pressed=true]{background:#3a3d2a;border-color:var(--lime)}.ti[aria-pressed=true] .bx{background:var(--lime);border-color:var(--lime)}.ti small{display:block}.ti em{font-style:normal;font-size:12px;background:var(--lime);color:var(--ink);border-radius:99px;padding:2px 8px}
+.empty{color:#d0d0cb;font-size:14px;padding:14px;border:1px dashed #5a5a56;border-radius:12px}
+.htbl{min-width:640px;font-size:14px}.htbl td,.htbl th{text-align:center}.htbl td:first-child{text-align:left;white-space:normal}.htbl th{padding:11px 6px}.htbl tr.tot td{background:var(--ink);color:#fff;font-weight:600}
+.ck{width:36px;height:36px;border-radius:9px;border:1px solid #c9c9c3;background:#fff;font-weight:600}.ck[aria-pressed=true]{background:var(--lime);border-color:var(--ink)}.ck:disabled{opacity:.35}
+.he{display:grid;grid-template-columns:minmax(0,1fr) 150px 140px 44px;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:8px}.x{width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:#fff}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ph{background:#fff;border-radius:16px;padding:18px;border-top:4px solid var(--ink)}.ph:first-child{border-top-color:var(--lime)}.ph h4{font-size:20px;margin:6px 0}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.rules .panel{background:#fff;border:1px solid var(--line)}.rules ul{padding-left:18px;margin:8px 0 0;font-size:14.5px;color:var(--muted);display:grid;gap:6px}
+@media(max-width:860px){.hab,.phases,.rules{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.he{grid-template-columns:1fr 1fr 44px}.he input{grid-column:1/-1}.who{grid-template-columns:1fr}}
+</style>
+<section id="v-habitos" hidden>
+ <div class="hab">
+  <div><span class="tag" data-t>Cambio de hábitos</span><h1 style="margin-top:12px" data-t>Tu tablero diario</h1><p class="m" style="margin-top:12px;max-width:46ch" data-t>Tildás tus hábitos cada noche. El lunes copiás el resumen en Progreso y se lo mandás a tu coach.</p>
+   <div class="who"><label><span data-t>Tu nombre</span><input id="hName" autocomplete="given-name"></label><label><span data-t>Empezaste el</span><input id="hStart" type="date"></label></div>
+   <div class="pct"><b id="wkPct"></b><p class="m" id="wkTxt"></p></div></div>
+  <div class="panel dark"><div class="dnav"><button id="dPrev" data-a="Día anterior">←</button><div><small id="dWeek"></small><h3 id="dTitle"></h3></div><button id="dNext" data-a="Día siguiente">→</button></div><div class="tl" id="tlist"></div><div class="bar" style="margin-top:16px;height:8px"><i id="dBar"></i></div><p class="m" id="dMsg" style="margin-top:10px;min-height:1.4em"></p></div>
+ </div>
+ <div class="sec" style="margin-top:30px"><div class="head"><h2 data-t>La semana completa</h2><p class="m" data-t>Si un día te olvidaste de tildar, lo completás acá. La meta es 8 de cada 10 hábitos la mayoría de los días, no la perfección.</p></div>
+  <div class="row" style="margin-bottom:12px"><label style="width:auto"><span class="sr" data-t>Semana</span><select id="wsel" style="min-width:220px"></select></label><span class="sp"></span><b id="wscore"></b></div>
+  <div class="scroll"><table class="htbl"><thead id="whead"></thead><tbody id="wbody"></tbody></table></div></div>
+ <div class="sec"><div class="head"><h2 data-t>Mis hábitos</h2><p class="m" data-t>Vienen 10 hábitos base que se suman por fases: 4 desde la semana 1, 3 más desde la 5 y los últimos 3 desde la 9. Cambiá, agregá o sacá los que acuerdes con tu coach. Hasta 12.</p></div>
+  <div class="panel" style="display:grid;gap:8px"><div id="hlist" style="display:grid;gap:8px"></div><div class="row" style="margin-top:6px"><button class="btn" id="hadd" data-t>+ Agregar hábito</button><button class="btn ghost" id="hreset" data-t>Volver a la lista base</button></div><p class="m" data-t>Si borrás un hábito, se borra también lo que tildaste de ese hábito.</p></div></div>
+ <div class="sec"><div class="head"><h2 data-t>Pocos hábitos primero, más cuando salen solos</h2><p class="m" data-t>Querer cambiar todo el lunes es la forma más rápida de abandonar el jueves. Por eso los hábitos se suman en tres fases de cuatro semanas.</p></div>
+  <div class="phases" id="phases"></div><div class="rules" id="rules"></div></div>
+</section>
+
+<!-- ============ PROGRESO ============ -->
+<style>
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kp .panel b{display:block;font-size:32px;font-weight:600;letter-spacing:-.03em}.kp .hi{background:var(--lime)}.kp .hi small{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.br{display:grid;grid-template-columns:44px minmax(0,1fr) 50px;gap:10px;align-items:center;font-size:14px;margin-top:8px}.br .bar{height:16px;border-radius:6px;position:relative}.br .bar i{border-radius:6px}.br .bar i.ok{background:var(--lime);box-shadow:inset 0 0 0 1px var(--ink)}.br .bar::after{content:"";position:absolute;left:80%;top:0;bottom:0;border-left:2px dashed var(--muted)}.br b{text-align:right}
+.diffs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}.diffs div{background:#fff;border-radius:14px;padding:14px}.diffs b{display:block;font-size:24px;font-weight:600}
+.mt td input{width:100%;min-width:76px}.mt td input[type=date]{min-width:150px;text-align:left}.mt td input.tx{min-width:160px;text-align:left}
+.ci{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sc{display:flex;gap:6px;margin-top:6px}.sc button{flex:1;min-height:44px;border-radius:10px;border:1px solid #c9c9c3;background:#fff;font-weight:600}.sc [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#cout{white-space:pre-wrap;font:14.5px/1.6 var(--font);margin:12px 0 16px;flex:1;color:#f1f1ec}
+@media(max-width:860px){.kp{grid-template-columns:1fr 1fr}.two,.ci{grid-template-columns:minmax(0,1fr)}.diffs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.diffs{grid-template-columns:1fr 1fr}}
+</style>
+<section id="v-progreso" hidden>
+ <div class="sec"><span class="tag" data-t>Progreso</span><h1 style="margin:12px 0 18px" data-t>Tu constancia, semana a semana</h1>
+  <div class="kp" id="kpis"></div>
+  <div class="two"><div class="panel"><h3 data-t>Constancia por semana</h3><div id="wbars"></div></div><div class="panel"><h3 data-t>Cada hábito, desde que empezaste</h3><div id="hbars"></div></div></div>
+  <p class="m" style="margin-top:10px" data-t>La línea punteada marca la meta del 80 %. En lima, las semanas en que llegaste.</p></div>
+ <div class="sec"><div class="head"><h2 data-t>Medidas</h2><p class="m" data-t>Medite en la semana 0, 6 y 12, o cuando te lo pida tu coach. Misma hora, en ayunas, la cinta en el mismo lugar.</p></div>
+  <div class="panel"><div class="diffs" id="diffs"></div><div class="scroll"><table class="mt"><thead id="mhead"></thead><tbody id="mbody"></tbody></table></div><div class="row" style="margin-top:12px"><button class="btn" id="madd" data-t>+ Nueva medición</button></div><p class="m" style="margin-top:10px" data-t>Cintura a la altura del ombligo. Cadera en la parte más ancha. Muslo y brazo derechos, en el punto más grueso.</p></div></div>
+ <div class="sec"><div class="head"><h2 data-t>Check-in del lunes</h2><p class="m" data-t>Los hábitos y tu plan se suman solos. Completá el resto, copiá el resumen y mandáselo a tu coach.</p></div>
+  <div class="ci"><div class="panel"><label><span data-t>Semana</span><select id="cweek"></select></label><div style="margin-top:14px"><span class="m" data-t>Peso en ayunas, 3 mañanas (kg)</span><div class="three" style="margin-top:6px"><input id="p1" inputmode="decimal" aria-label="1"><input id="p2" inputmode="decimal" aria-label="2"><input id="p3" inputmode="decimal" aria-label="3"></div></div><div id="scales"></div><label style="margin-top:14px"><span data-t>Cómo te fue (lo bueno, lo que costó, dudas)</span><textarea id="cnote" rows="4"></textarea></label></div>
+  <div class="panel dark" style="display:flex;flex-direction:column"><small data-t>Resumen para tu coach</small><div id="cout"></div><div><button class="btn" id="ccopy" data-t>Copiar resumen</button></div></div></div></div>
+ <div class="sec"><div class="head"><h2 data-t>Tus datos</h2><p class="m" data-t>Todo queda guardado solo en este dispositivo y navegador. Copiá una copia de seguridad cada tanto y guardala en tus notas.</p></div>
+  <div class="two" style="margin:0"><div class="panel"><button class="btn" id="bcopy" data-t>Copiar copia de seguridad</button></div><div class="panel"><label><span data-t>Restaurar una copia</span><textarea id="bin" rows="3"></textarea></label><div class="row" style="margin-top:10px"><button class="btn ghost" id="brest" data-t>Restaurar</button><button class="btn ghost" id="bwipe" data-t>Borrar todo</button></div></div></div></div>
+</section>
+</main>
+
+<style>#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:12px 20px;z-index:9;font-size:15px;max-width:calc(100vw - 24px)}</style>
+<div id="toast" role="status" hidden></div>
+<footer class="wrap" style="border-top:1px solid var(--line);padding-block:22px 40px;font-size:13.5px;color:var(--muted)"><b style="color:var(--ink)">thebuildsystem</b> · <span data-t>Herramienta para clientes. No reemplaza la indicación de un profesional de la salud.</span></footer>
+
+<script>
+// id|es|en|cat|P,C,F,kcal,azúcar,fibra por 100 g (cocido si aplica)|porción a 2000 kcal|paso|medida es,en,g|dibujo|azúcar agregado|crudo por g cocido
+const FD=`pollo|Pechuga de pollo|Chicken breast|pro|31,0,3.6,165,0,0|150|5||chicken||1.33
+muslo|Muslo de pollo sin piel|Skinless chicken thigh|pro|26,0,10.9,209,0,0|130|5||thigh||1.35
+carne|Lomo o nalga vacuna|Lean beef (tenderloin)|pro|28,0,7,180,0,0|150|5||steak||1.35
+picada|Carne picada magra (5 %)|Lean ground beef (5%)|pro|26,0,6.4,164,0,0|140|5||mince||1.3
+cerdo|Lomo de cerdo|Pork tenderloin|pro|26,0,3.5,143,0,0|150|5||pork||1.3
+pavo|Pechuga de pavo|Turkey breast|pro|30,0,1,135,0,0|150|5||turkey||1.3
+pescado|Pescado blanco (merluza)|White fish (hake)|pro|19,0,1,86,0,0|180|5||fish||1.25
+salmon|Salmón|Salmon|pro|22,0,12,206,0,0|140|5||salmon||1.2
+trucha|Trucha|Trout|pro|23,0,8.5,168,0,0|150|5||trout||1.2
+atun|Atún al natural|Tuna in water|pro|25,0,1,110,0,0|120|5|lata,can,120|tuna||
+sardinas|Sardinas en lata|Canned sardines|pro|25,0,11,208,0,0|90|5|lata,can,90|sardines||
+langostinos|Langostinos|Shrimp|pro|24,0.2,0.3,99,0,0|170|5||shrimp||1.25
+huevo|Huevo entero|Whole egg|pro|12.6,0.7,9.5,143,0.4,0|100|50|huevo,egg,50|egg||
+claras|Claras de huevo|Egg whites|pro|11,0.7,0.2,52,0.7,0|99|33|clara,white,33|whites||
+yogur|Yogur griego natural|Plain Greek yogurt|pro|10,3.6,0.4,59,3.6,0|170|10|pote,pot,170|yogurt||
+skyr|Skyr natural|Plain skyr|pro|11,4,0.2,63,4,0|170|10|pote,pot,170|skyr||
+cottage|Queso cottage|Cottage cheese|pro|11,3.4,4.3,98,2.7,0|150|10|taza,cup,225|cottage||
+ricota|Ricota|Ricotta|pro|11,3,10,146,0.3,0|100|10|cda,tbsp,30|ricotta||
+tofu|Tofu firme|Firm tofu|pro|15.7,2.8,8.7,144,0.6,2.3|150|10||tofu||
+whey|Proteína en polvo (whey)|Whey protein powder|pro|78,7,6,394,4,0|30|15|scoop,scoop,30|whey||
+arroz|Arroz blanco|White rice|carb|2.7,28,0.3,130,0.1,0.4|180|5|taza,cup,160|rice||0.4
+arrozint|Arroz integral|Brown rice|carb|2.7,25.6,1,123,0.2,1.8|180|5|taza,cup,195|brownrice||0.4
+quinoa|Quinoa|Quinoa|carb|4.4,21.3,1.9,120,0.9,2.8|180|5|taza,cup,185|quinoa||0.37
+fideos|Fideos integrales|Whole-wheat pasta|carb|6,30,1.7,149,0.8,3.9|170|5|taza,cup,140|pasta||0.45
+boniato|Boniato|Sweet potato|carb|2,20.7,0.2,90,6.5,3.3|200|10|unidad mediana,medium,150|sweet||1.1
+papa|Papa|Potato|carb|1.9,20,0.1,87,0.9,1.8|200|10|unidad mediana,medium,150|potato||1
+calabaza|Calabaza|Butternut squash|carb|0.9,10.5,0.1,40,2.2,3.2|250|10|taza,cup,205|pumpkin||1.1
+choclo|Choclo|Sweet corn|carb|3.4,21,1.5,96,4.5,2.4|150|10|taza,cup,165|corn||
+lentejas|Lentejas|Lentils|carb|9,20.1,0.4,116,1.8,7.9|180|5|taza,cup,200|lentils||0.4
+garbanzos|Garbanzos|Chickpeas|carb|8.9,27.4,2.6,164,4.8,7.6|150|5|taza,cup,165|chickpeas||0.45
+porotos|Porotos negros|Black beans|carb|8.9,23.7,0.5,132,0.3,8.7|170|5|taza,cup,172|beans||0.4
+avena|Avena arrollada|Rolled oats|carb|13,67,7,379,1,10|50|5|taza,cup,80|oats||
+panint|Pan integral|Whole-grain bread|carb|12.5,43,3.5,252,4,6.5|60|30|rebanada,slice,30|bread||
+masamadre|Pan de masa madre|Sourdough bread|carb|9.5,51,2.2,265,2,2.5|80|40|rebanada,slice,40|sourdough||
+granola|Granola|Granola|carb|10,64,17,449,20,7|40|5|taza,cup,110|granola|1|
+brocoli|Brócoli|Broccoli|veg|2.4,7.2,0.4,35,1.4,3.3|150|10|taza,cup,155|broccoli||
+esparrago|Espárragos|Asparagus|veg|2.4,4.1,0.2,22,1.3,2|150|10|unidad,spear,16|asparagus||
+ensalada|Hojas verdes|Mixed greens|veg|1.4,2.9,0.2,15,0.8,1.3|80|10|taza,cup,30|salad||
+espinaca|Espinaca salteada|Sautéed spinach|veg|3,3.8,0.3,23,0.4,2.4|150|10|taza,cup,180|spinach||
+zucchini|Zucchini|Zucchini|veg|1.2,3.1,0.3,17,2.5,1|150|10|unidad,zucchini,200|zucchini||
+chauchas|Chauchas|Green beans|veg|1.9,7.9,0.3,35,3.6,3.2|150|10|taza,cup,125|greenbeans||
+zanahoria|Zanahoria|Carrot|veg|0.9,9.6,0.2,41,4.7,2.8|100|10|unidad,carrot,60|carrot||
+morron|Morrón rojo|Red bell pepper|veg|1,6,0.3,31,4.2,2.1|100|10|unidad,pepper,120|pepper||
+coliflor|Coliflor|Cauliflower|veg|1.9,5,0.3,25,1.9,2|150|10|taza,cup,110|cauliflower||
+champi|Champiñones|Mushrooms|veg|3.1,3.3,0.3,22,2,1|100|10|taza,cup,70|mushroom||
+tomate|Tomate|Tomato|veg|0.9,3.9,0.2,18,2.6,1.2|120|10|unidad,tomato,120|tomato||
+pepino|Pepino|Cucumber|veg|0.7,3.6,0.1,15,1.7,0.5|100|10|unidad,cucumber,200|cucumber||
+palta|Palta|Avocado|fat|2,8.5,14.7,160,0.7,6.7|60|10|unidad,avocado,140|avocado||
+oliva|Aceite de oliva|Olive oil|fat|0,0,100,884,0,0|10|5|cda,tbsp,13.5|oil||
+aceitunas|Aceitunas|Olives|fat|0.8,6,11,115,0,3.2|40|5|unidad,olive,4|olives||
+pb|Mantequilla de maní (100 % maní)|Peanut butter (100% peanuts)|fat|25,20,50,588,4,6|20|5|cda,tbsp,16|pb||
+almbutter|Mantequilla de almendras|Almond butter|fat|21,19,56,614,4.4,10|20|5|cda,tbsp,16|almondbutter||
+almendra|Almendras|Almonds|fat|21,21.6,50,579,4.4,12.5|25|5|unidad,almond,1.2|almonds||
+nuez|Nueces|Walnuts|fat|15.2,13.7,65,654,2.6,6.7|20|5|mitad,half,2|walnuts||
+caju|Castañas de cajú|Cashews|fat|18,30,44,553,5.9,3.3|25|5|unidad,cashew,1.6|cashews||
+chia|Semillas de chía|Chia seeds|fat|16.5,42,31,486,0,34|15|5|cda,tbsp,12|chia||
+lino|Semillas de lino molidas|Ground flaxseed|fat|18,29,42,534,1.6,27|15|5|cda,tbsp,7|flax||
+banana|Banana|Banana|fruit|1.1,22.8,0.3,89,12.2,2.6|120|10|unidad,banana,120|banana||
+berries|Frutos rojos congelados|Frozen mixed berries|fruit|0.7,12,0.3,50,7,4|120|10|taza,cup,140|berries||
+arandano|Arándanos|Blueberries|fruit|0.7,14.5,0.3,57,10,2.4|120|10|taza,cup,148|blueberries||
+frutilla|Frutillas|Strawberries|fruit|0.7,7.7,0.3,32,4.9,2|150|10|taza,cup,150|strawberry||
+manzana|Manzana|Apple|fruit|0.3,13.8,0.2,52,10.4,2.4|180|10|unidad,apple,180|apple||
+pera|Pera|Pear|fruit|0.4,15.2,0.1,57,9.8,3.1|170|10|unidad,pear,170|pear||
+naranja|Naranja|Orange|fruit|0.9,11.8,0.1,47,9.4,2.4|150|10|unidad,orange,140|orange||
+mandarina|Mandarina|Mandarin|fruit|0.8,13.3,0.3,53,10.6,1.8|150|10|unidad,mandarin,75|mandarin||
+kiwi|Kiwi|Kiwi|fruit|1.1,14.7,0.5,61,9,3|140|10|unidad,kiwi,70|kiwi||
+mango|Mango|Mango|fruit|0.8,15,0.4,60,13.7,1.6|150|10|taza,cup,165|mango||
+anana|Ananá|Pineapple|fruit|0.5,13.1,0.1,50,9.9,1.4|150|10|taza,cup,165|pineapple||
+uvas|Uvas|Grapes|fruit|0.7,18,0.2,69,15.5,0.9|120|10|taza,cup,150|grapes||
+sandia|Sandía|Watermelon|fruit|0.6,7.6,0.2,30,6.2,0.4|250|10|taza,cup,150|watermelon||
+datil|Dátiles|Dates|fruit|1.8,75,0.2,277,66,6.7|24|8|dátil,date,8|dates||
+pasas|Pasas de uva|Raisins|fruit|3.1,79,0.5,299,59,3.7|20|5|cda,tbsp,10|raisins||
+choco|Chocolate amargo 70 %|Dark chocolate 70%|sweet|7.8,46,43,598,24,11|20|5|cuadradito,square,10|choco|1|
+choco85|Chocolate amargo 85 %|Dark chocolate 85%|sweet|10,29,49,590,14,13|20|5|cuadradito,square,10|choco85|1|
+cacao|Cacao amargo en polvo|Unsweetened cocoa powder|sweet|19.6,58,13.7,228,1.8,37|10|5|cda,tbsp,5|cocoa||
+miel|Miel|Honey|sweet|0.3,82,0,304,82,0|15|5|cda,tbsp,21|honey||`.split('\n').map(r=>{const[id,es,en,cat,m,ref,step,hh,kind,add,rf]=r.split('|');const h=hh?hh.split(','):null;return{id,es,en,cat,m:m.split(',').map(Number),ref:+ref,step:+step,hh:h&&[h[0],h[1],+h[2]],kind,add:!!add,rf:+rf||0}});
+const FOOD=Object.fromEntries(FD.map(f=>[f.id,f]));
+const UNIT=new Set(['huevo','claras','panint','masamadre','datil']);
+const CAT={pro:['Proteínas','Protein','#292929'],carb:['Carbohidratos','Carbs','#c5dd3a'],veg:['Verduras','Veggies','#4f9a45'],fat:['Grasas','Fats','#a9a9a2'],fruit:['Frutas','Fruit','#e0574f'],sweet:['Dulces naturales','Natural sweets','#8a5a3b']};
+const P_OPT=['pollo','muslo','carne','picada','cerdo','pavo','pescado','salmon','trucha','atun','sardinas','langostinos','huevo','tofu'];
+const C_OPT=['arroz','arrozint','quinoa','fideos','boniato','papa','calabaza','choclo','lentejas','garbanzos','porotos','masamadre','panint'];
+const V_OPT=['brocoli','esparrago','chauchas','zucchini','espinaca','coliflor','champi','zanahoria','morron','ensalada','tomate','pepino'];
+const FR=['frutilla','berries','arandano','banana','kiwi','mango','anana','naranja','mandarina','pera','manzana','uvas','sandia'];
+const TPL={
+ des:{es:'Desayuno',en:'Breakfast',t:'08:00',s:[['p',['huevo','yogur','skyr','claras','cottage','ricota','tofu','whey']],['c',['avena','panint','masamadre','granola']],['f',['palta','pb','almbutter','almendra','nuez','chia','lino']],['x',FR,120]]},
+ med:{es:'Media mañana',en:'Mid-morning',t:'11:00',s:[['p',['yogur','skyr','cottage','whey','huevo','ricota']],['c',['manzana','pera','banana','berries','mango','uvas','datil','pasas','panint','masamadre','avena']],['f',['almendra','nuez','caju','pb','almbutter','chia','choco85','choco']]]},
+ alm:{es:'Almuerzo',en:'Lunch',t:'13:30',s:[['p',P_OPT],['c',C_OPT],['f',['oliva','palta','aceitunas']],['x',V_OPT,130],['y',['ensalada','tomate','zanahoria','pepino','morron','champi','espinaca'],80]]},
+ mer:{es:'Merienda',en:'Afternoon snack',t:'17:30',s:[['p',['yogur','skyr','whey','cottage','ricota','huevo']],['c',['banana','berries','arandano','granola','datil','miel','manzana','mango','panint','masamadre','avena']],['f',['pb','almbutter','almendra','nuez','caju','choco','choco85','chia']]]},
+ cen:{es:'Cena',en:'Dinner',t:'21:00',s:[['p',['pescado','salmon','trucha','pollo','pavo','carne','cerdo','langostinos','huevo','tofu']],['c',['boniato','papa','quinoa','arroz','calabaza','arrozint','lentejas','fideos']],['f',['oliva','palta','aceitunas']],['x',['esparrago','brocoli','zucchini','chauchas','coliflor','espinaca'],130],['y',['ensalada','tomate','champi','morron','zanahoria','pepino'],80]]}};
+const SPLIT={3:[['des',.3],['alm',.37],['cen',.33]],4:[['des',.25],['alm',.32],['mer',.15],['cen',.28]],5:[['des',.22],['med',.11],['alm',.28],['mer',.13],['cen',.26]]};
+const PIL=[['Movimiento','Movement'],['Nutrición','Nutrition'],['Descanso','Rest'],['Organización','Planning'],['Otro','Other']];
+const BASE=[["Entrené o caminé 30'","Trained or walked 30 min",0,1],["Proteína en cada comida","Protein with every meal",1,1],["7 h de sueño o más","7+ hours of sleep",2,1],["2 a 2,5 L de agua","2–2.5 L of water",1,1],["8.000 pasos","8,000 steps",0,5],["2 porciones de verdura","2 servings of veggies",1,5],["Todo listo la noche anterior","Everything ready the night before",3,5],["Sin cafeína después de las 14 h","No caffeine after 2 pm",2,9],["Sin pantallas 30' antes de dormir","No screens 30 min before bed",2,9],["Comidas del día planificadas","Day's meals planned",3,9]];
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='tbs-app-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d},monday=d=>add(d,-((d.getDay()+6)%7));
+let uid=0;const nid=()=>'h'+Date.now().toString(36)+(uid++);
+const baseHabits=()=>BASE.map((b,i)=>({id:nid(),b:i,p:b[2],from:b[3]}));
+const freshH=()=>({name:'',start:iso(monday(today())),habits:baseHabits(),checks:{},meas:[],ci:{}});
+const fresh=()=>({lang:/^en/.test(navigator.language)?'en':'es',kcal:2000,kg:75,goal:'keep',mode:'auto',cm:{p:150,c:220,f:65},nm:4,pick:{},over:{},h:freshH()});
+let S=fresh();
+const pilIdx=p=>{const i=PIL.findIndex(x=>x.includes(p));return i<0?4:i};
+const fromOld=o=>({...freshH(),name:o.name||'',start:o.start||iso(monday(today())),habits:(o.habits||[]).map(h=>({id:h.id,n:h.n,p:pilIdx(h.p),from:+h.from||1})),checks:o.checks||{},meas:Array.isArray(o.meas)?o.meas:[],ci:o.ci||{}});
+try{const r=localStorage.getItem(KEY);if(r)S={...fresh(),...JSON.parse(r)};else for(const k of['tbs-habit-change-en-v1','tbs-cambio-habitos-v2']){const o=localStorage.getItem(k);if(o){S.h=fromOld(JSON.parse(o));break}}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const en=()=>S.lang==='en',L=(e,n)=>en()?n:e,loc=()=>en()?'en-US':'es-AR';
+const F=(n,d=0)=>(+n).toLocaleString(loc(),{maximumFractionDigits:d});
+const nm=f=>en()?f.en:f.es;
+let tm;const toast=m=>{const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,3000)};
+const copy=async(t,el)=>{try{await navigator.clipboard.writeText(t);toast(L('Copiado','Copied'))}catch{if(el){el.focus();el.select?.()}toast(L('Seleccioná el texto y copialo','Select the text and copy it'))}};
+
+const EN={'Mi plan':'My plan','Alimentos':'Foods','Hábitos':'Habits','Progreso':'Progress','Tu plan del día':'Your daily plan','kcal por día':'kcal per day','Poné las calorías que te dio tu coach. Todo lo demás se calcula solo.':'Enter the calories your coach gave you. Everything else is calculated for you.','Tu peso (kg)':'Your weight (kg)','Comidas por día':'Meals per day','Objetivo':'Goal','Macros':'Macros','Proteína (g)':'Protein (g)','Carbos (g)':'Carbs (g)','Grasas (g)':'Fat (g)','Tus platos de hoy':"Today's plates",'Cambiá cualquier alimento en el menú de abajo y las cantidades se recalculan. Los dibujos muestran cómo se arma el plato; las cantidades son las que valen.':'Swap any food in the menus below and the amounts recalculate. The drawings show how to build the plate; the amounts are what count.','Hidratación y suplementos':'Hydration and supplements','Valores de referencia para adultos sanos. Si tomás medicación o tenés alguna condición, consultalo con tu médico antes de sumar suplementos.':'Reference values for healthy adults. If you take medication or have a health condition, check with your doctor before adding supplements.',
+'Tabla de alimentos':'Food table','Tus alimentos, en porciones para tu plan':'Your foods, in portions for your plan','Cambiá las calorías y las porciones se ajustan. Podés escribir otros gramos en cualquier fila: se marca en lima y los valores cambian.':'Change the calories and the portions adjust. You can type other grams in any row: it turns lime and the values update.','Kcal del plan':'Plan kcal','Buscar':'Search','Volver a las porciones del plan':'Reset to plan portions','Copiar para Excel':'Copy for Excel','Valores aproximados por 100 g, del alimento cocido cuando corresponde. Si el envase dice otra cosa, vale el envase. «agreg.» marca alimentos que suelen traer azúcar agregado.':'Approximate values per 100 g, for cooked food where relevant. If the label says otherwise, trust the label. "added" marks foods that usually contain added sugar.',
+'Cambio de hábitos':'Habit change','Tu tablero diario':'Your daily board','Tildás tus hábitos cada noche. El lunes copiás el resumen en Progreso y se lo mandás a tu coach.':'Tick off your habits every night. On Monday, copy the summary in Progress and send it to your coach.','Tu nombre':'Your name','Empezaste el':'Start date','Día anterior':'Previous day','Día siguiente':'Next day','La semana completa':'The whole week','Si un día te olvidaste de tildar, lo completás acá. La meta es 8 de cada 10 hábitos la mayoría de los días, no la perfección.':"Forgot to tick a day? Fill it in here. The goal is 8 out of 10 habits most days, not perfection.",'Semana':'Week','Mis hábitos':'My habits','Vienen 10 hábitos base que se suman por fases: 4 desde la semana 1, 3 más desde la 5 y los últimos 3 desde la 9. Cambiá, agregá o sacá los que acuerdes con tu coach. Hasta 12.':'There are 10 base habits added in phases: 4 from week 1, 3 more from week 5 and the last 3 from week 9. Change, add or remove whatever you agree on with your coach. Up to 12.','+ Agregar hábito':'+ Add habit','Volver a la lista base':'Reset to base list','Si borrás un hábito, se borra también lo que tildaste de ese hábito.':'Deleting a habit also deletes everything you ticked for it.','Pocos hábitos primero, más cuando salen solos':'A few habits first, more once they stick','Querer cambiar todo el lunes es la forma más rápida de abandonar el jueves. Por eso los hábitos se suman en tres fases de cuatro semanas.':"Trying to change everything on Monday is the fastest way to quit by Thursday. That's why habits are added in three four-week phases.",
+'Tu constancia, semana a semana':'Your consistency, week by week','Constancia por semana':'Consistency per week','Cada hábito, desde que empezaste':'Each habit, since you started','La línea punteada marca la meta del 80 %. En lima, las semanas en que llegaste.':'The dotted line marks the 80% goal. Lime bars are the weeks you hit it.','Medidas':'Measurements','Medite en la semana 0, 6 y 12, o cuando te lo pida tu coach. Misma hora, en ayunas, la cinta en el mismo lugar.':'Measure in weeks 0, 6 and 12, or whenever your coach asks. Same time, fasted, tape in the same spot.','+ Nueva medición':'+ New measurement','Cintura a la altura del ombligo. Cadera en la parte más ancha. Muslo y brazo derechos, en el punto más grueso.':'Waist at belly-button height. Hips at the widest point. Right thigh and right arm at the thickest point.','Check-in del lunes':'Monday check-in','Los hábitos y tu plan se suman solos. Completá el resto, copiá el resumen y mandáselo a tu coach.':'Your habits and plan are added automatically. Fill in the rest, copy the summary and send it to your coach.','Peso en ayunas, 3 mañanas (kg)':'Fasted weight, 3 mornings (kg)','Cómo te fue (lo bueno, lo que costó, dudas)':'How it went (wins, struggles, questions)','Resumen para tu coach':'Summary for your coach','Copiar resumen':'Copy summary','Tus datos':'Your data','Todo queda guardado solo en este dispositivo y navegador. Copiá una copia de seguridad cada tanto y guardala en tus notas.':'Everything is saved only on this device and browser. Copy a backup every now and then and keep it in your notes.','Copiar copia de seguridad':'Copy backup','Restaurar una copia':'Restore a backup','Restaurar':'Restore','Borrar todo':'Delete everything','Herramienta para clientes. No reemplaza la indicación de un profesional de la salud.':"Client tool. It doesn't replace advice from a health professional."};
+function staticText(){document.documentElement.lang=S.lang;$('lang').textContent=en()?'ES':'EN';for(const e of document.querySelectorAll('[data-t]')){e.dataset.t||=e.textContent;e.textContent=en()?EN[e.dataset.t]??e.dataset.t:e.dataset.t}for(const e of document.querySelectorAll('[data-a]'))e.setAttribute('aria-label',en()?EN[e.dataset.a]??e.dataset.a:e.dataset.a)}
+
+/* ================= PLAN ================= */
+Object.assign(EN,{"Cambiá cualquier alimento en su menú y las cantidades se recalculan para que sigas en tus macros. Los gramos son del alimento cocido; al lado tenés el peso en crudo.": "Swap any food in its menu and the amounts recalculate so you stay on your macros. Grams are for cooked food; the raw weight is shown next to it.", "Cantidades para comprar, en crudo cuando hay que cocinarlo. Tildá lo que ya tenés.": "Amounts to buy, raw when it needs cooking. Tick what you already have.",'Tus platos de hoy':"Today's plates",'Tu día, comida por comida':'Your day, meal by meal','Lista de compras':'Shopping list','Para tu semana':'For your week','Guía rápida':'Quick guide','Cómo usar tu plan':'How to use your plan','Intercambios':'Swaps','Qué cantidad equivale a una porción':'How much makes one portion'});
+const MAXG={panint:90,masamadre:120,huevo:200,claras:231,whey:45,avena:100,granola:70,datil:40,pasas:30,miel:30,choco:30,choco85:30,cacao:15,pb:40,almbutter:40,almendra:40,nuez:35,caju:40,chia:30,lino:30,oliva:25,palta:140,aceitunas:80,yogur:340,skyr:340,cottage:300,ricota:200,tofu:300,sardinas:180,atun:240};
+function macros(){const K=S.kcal;if(S.mode==='coach'){const{p,c,f}=S.cm;return{p,c,f,k:p*4+c*4+f*9}}
+ const kg=S.kg,cut=S.goal==='cut',gain=S.goal==='gain';let p=kg?kg*(cut?2.1:gain?1.9:1.8):K*.28/4;p=Math.min(p,K*.35/4);p=Math.max(p,K*.18/4);const f=Math.max(kg?kg*.7:0,K*(cut?.25:.27)/9);const c=Math.max(0,(K-p*4-f*9)/4);return{p:Math.round(p),c:Math.round(c),f:Math.round(f),k:K}}
+const vals=(f,g)=>f.m.map(x=>x*g/100);
+function roundG(f,g){if(g<=0)return 0;if(UNIT.has(f.id)){const u=f.hh[2];return Math.max(1,Math.round(g/u))*u}const s=f.step;return Math.max(s,Math.round(g/s)*s)}
+const plural=(w,n)=>n<=1.05?w:en()?(/^(medium|tbsp|half)$/.test(w)?w:/(ch|sh)$/.test(w)?w+'es':w+'s'):w.split(' ').map(x=>/[ldnr]$/.test(x)?x+'es':x+'s').join(' ');
+function hh(f,g){if(!f.hh||!g)return '';const n=g/f.hh[2],r=n>=10?Math.round(n):Math.round(n*4)/4;const w=en()?f.hh[1]:f.hh[0];return `${Math.abs(n-r)<.03?'':'≈'}${F(r,2)} ${plural(w,r)}`}
+const pick=(mk,i)=>{const sl=TPL[mk].s[i];const v=S.pick[mk+i];return sl[1].includes(v)?v:sl[1][0]};
+const R={p:0,c:1,f:2};
+function solve(mk,t){const sl=TPL[mk].s,it=sl.map((s,i)=>({role:s[0],f:FOOD[pick(mk,i)],g:s[2]||0,i}));const rem=[t.p,t.c,t.f];
+ for(const x of it)if(x.g){const v=vals(x.f,x.g);rem[0]-=v[0];rem[1]-=v[1];rem[2]-=v[2]}
+ const vr=it.filter(x=>R[x.role]!=null),X=vr.map(()=>0);
+ const lim=x=>[x.role==='f'?x.f.ref*.35/100:0,(MAXG[x.f.id]??x.f.ref*2.4)/100];
+ for(let k=0;k<120;k++)vr.forEach((x,a)=>{const r=R[x.role];let s=rem[r];vr.forEach((y,b)=>{if(b!==a)s-=y.f.m[r]*X[b]});const[mn,mx]=lim(x);X[a]=s<=0?mn:Math.min(mx,Math.max(mn,s/x.f.m[r]))});
+ const fx=it.find(x=>x.role==='x'&&x.f.cat==='fruit');if(fx){let c=rem[1];vr.forEach((x,a)=>c-=x.f.m[1]*X[a]);if(c>4)fx.g=Math.min(260,fx.g+c/fx.f.m[1]*100)}
+ for(const x of it)if(x.role==='x'||x.role==='y')x.g=roundG(x.f,x.g);vr.forEach((x,a)=>x.g=roundG(x.f,X[a]*100));
+ /* ajuste fino: corrige las kcal moviendo el carbo (o la proteína) de a un paso */
+ const kc=()=>it.reduce((s,x)=>s+x.f.m[3]*x.g/100,0);
+ for(const role of['c','p','f']){const x=it.find(y=>y.role===role);if(!x||UNIT.has(x.f.id)&&role!=='p')continue;for(let n=0;n<40;n++){const d=t.k-kc(),st=UNIT.has(x.f.id)?x.f.hh[2]:x.f.step,dk=x.f.m[3]*st/100;if(Math.abs(d)<=dk/2||!dk)break;const ng=x.g+Math.sign(d)*st,[mn,mx]=lim(x);if(ng<Math.max(st,mn*100)&&d<0||ng>mx*100+.1)break;x.g=ng}}
+ return it}
+const SHAREMAP=()=>SPLIT[S.nm]||SPLIT[4];
+
+/* ---------- dibujos: cada alimento alrededor de (0,0), radio ~30 ---------- */
+const RND=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const sc=(n,seed,rad,fn)=>{const r=RND(seed);return rep(n,i=>{const a=r()*6.283,d=Math.sqrt(r())*rad;return fn(Math.cos(a)*d,Math.sin(a)*d,r,i)})};
+const mound=(c,st)=>`<path d="M-30,4 C-31,-18 -12,-28 4,-27 C24,-26 32,-10 30,6 C28,22 8,29 -6,28 C-22,26 -29,18 -30,4Z" fill="${c}" stroke="${st}" stroke-width="1.2"/><path d="M-18,-14 C-8,-22 8,-22 16,-16" stroke="#fff" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+const bowl=(inner)=>`<circle r="32" fill="#fff" stroke="#d9d9d2" stroke-width="2.5"/><circle r="26.5" fill="${inner}"/><path d="M-20,-14 A25,25 0 0 1 8,-24" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const slices=(n,fn)=>rep(n,i=>`<g transform="rotate(${-24+i*(48/Math.max(1,n-1))}) translate(0,${-4})">${fn(i)}</g>`);
+const DR={
+ chicken:()=>`<g transform="rotate(-20)">${rep(5,i=>`<g transform="translate(${-26+i*13},0)"><rect x="-6" y="-26" width="12.5" height="52" rx="6" fill="#ecc791"/><rect x="-6" y="-26" width="4" height="52" rx="2" fill="#d4a463"/><path d="M-2,-18 h6 M-2,-6 h6 M-2,6 h6 M-2,18 h6" stroke="#c38a4c" stroke-width="1.6" stroke-linecap="round"/><rect x="2.5" y="-26" width="4" height="52" rx="2" fill="#f7dfb6" opacity=".6"/></g>`)}</g>`,
+ thigh:()=>`<g transform="rotate(10)"><path d="M-28,-4 C-30,-20 -4,-26 12,-20 C28,-14 30,4 20,14 C8,24 -20,22 -27,10Z" fill="#b76f3a"/><path d="M-20,-6 C-10,-16 8,-16 18,-8" stroke="#d99a5f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-22,6 l40,-6 M-18,14 l34,-6" stroke="#7d4520" stroke-width="2.5" stroke-linecap="round"/></g>`,
+ steak:()=>`<path d="M-31,-5 C-31,-22 -8,-27 11,-23 C29,-19 34,-3 29,12 C23,27 -6,27 -21,19 C-31,13 -31,6 -31,-5Z" fill="#6f2f20" stroke="#f0d6bd" stroke-width="3.5"/><path d="M-22,-10 C-10,-18 8,-18 20,-12" stroke="#93503a" stroke-width="6" fill="none" stroke-linecap="round"/>${rep(4,i=>`<path d="M${-22+i*12},17 l14,-33" stroke="#3c140b" stroke-width="3.2" stroke-linecap="round"/>`)}`,
+ mince:()=>sc(26,23,24,(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${4+r()*3}" fill="${r()>.5?'#7a3b26':'#965136'}"/>`)+`<path d="M-8,-6 l3,-4 l2,3 M8,6 l3,-4" stroke="#4e8b3a" stroke-width="2.5" stroke-linecap="round"/>`,
+ pork:()=>slices(4,i=>`<ellipse cx="${-14+i*9}" cy="0" rx="13" ry="22" fill="#f1c6b0" stroke="#d99c84" stroke-width="2"/><ellipse cx="${-14+i*9}" cy="0" rx="7" ry="13" fill="#f7dccd"/>`),
+ turkey:()=>slices(4,i=>`<rect x="${-26+i*12}" y="-22" width="14" height="44" rx="6" fill="#f2dcc0" stroke="#d7b48b" stroke-width="1.5"/>`),
+ fish:()=>`<path d="M-34,0 C-28,-18 16,-22 30,-6 C34,0 32,8 26,12 C10,22 -26,18 -34,0Z" fill="#f7f3e8" stroke="#dcd2bb" stroke-width="1.5"/>${rep(5,i=>`<path d="M${-22+i*10},-13 q6,13 0,26" stroke="#e8dfc9" fill="none" stroke-width="2"/>`)}<path d="M-20,-12 C-6,-18 10,-18 20,-12" stroke="#e7c766" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(24,-16)"><circle r="9" fill="#f6df5b" stroke="#e0bf2c" stroke-width="2"/>${rep(6,i=>`<path d="M0,0 L${Math.cos(i*1.047)*7},${Math.sin(i*1.047)*7}" stroke="#fdf3b0" stroke-width="1.5"/>`)}</g>`,
+ salmon:()=>`<rect x="-33" y="-18" width="66" height="36" rx="13" fill="#ef7d4d"/><rect x="-33" y="9" width="66" height="9" rx="4.5" fill="#a9492a"/>${rep(6,i=>`<path d="M${-26+i*10},-15 q8,12 0,23" stroke="#fdd3bd" fill="none" stroke-width="2.4"/>`)}<path d="M-24,-12 h40" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`,
+ trout:()=>`<rect x="-33" y="-16" width="66" height="32" rx="14" fill="#f39a73"/><rect x="-33" y="8" width="66" height="8" rx="4" fill="#9a8a7a"/>${rep(5,i=>`<path d="M${-24+i*11},-13 q7,10 0,20" stroke="#fde0cf" fill="none" stroke-width="2"/>`)}<path d="M18,-8 l5,6 l-5,6" stroke="#4e8b3a" stroke-width="2" fill="none"/>`,
+ tuna:()=>sc(26,7,24,(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${3.5+r()*4}" fill="${r()>.5?'#c78674':'#ddab9d'}"/>`),
+ sardines:()=>rep(3,i=>`<g transform="translate(0,${-16+i*16}) rotate(${i*6-6})"><path d="M-30,0 C-20,-9 16,-9 24,0 C16,9 -20,9 -30,0Z" fill="#a9b5bf"/><path d="M-26,-1 C-14,-6 12,-6 22,-1" stroke="#e6edf2" stroke-width="2" fill="none"/><path d="M24,0 l8,-6 v12z" fill="#8795a1"/></g>`),
+ shrimp:()=>rep(5,i=>`<g transform="rotate(${i*72}) translate(0,-15)"><path d="M-10,4 C-12,-8 6,-12 10,-2 C12,4 6,8 2,6" fill="none" stroke="#f08a6c" stroke-width="7" stroke-linecap="round"/><path d="M-10,4 C-12,-8 6,-12 10,-2" fill="none" stroke="#fbc3b0" stroke-width="2" stroke-dasharray="3 3"/></g>`),
+ egg:n=>{const k=Math.min(6,n||1),p=[[0,0],[-15,-13],[15,13],[-15,13],[15,-13],[0,-24]].slice(0,k),s=k>2?.72:k>1?.86:1;return p.map(([x,y])=>`<g transform="translate(${k>1?x:0},${k>1?y:0}) scale(${s})"><path d="M-18,-2 C-19,-15 -4,-20 6,-16 C18,-12 20,2 14,12 C6,20 -13,18 -17,8Z" fill="#fff" stroke="#e3dfd3" stroke-width="1.5"/><circle r="7.5" cx="-1" cy="-1" fill="#f3a91a"/><circle r="2.8" cx="-3.5" cy="-3.5" fill="#fcd977"/></g>`).join('')},
+ whites:n=>rep(Math.min(6,n||1),i=>`<path transform="translate(${(i%3-1)*15},${Math.floor(i/3)*15-7}) scale(.72)" d="M-18,-2 C-19,-15 -4,-20 6,-16 C18,-12 20,2 14,12 C6,20 -13,18 -17,8Z" fill="#fff" stroke="#e3dfd3" stroke-width="2"/>`),
+ yogurt:()=>bowl('#fbfbf6')+`<path d="M-12,3 q12,-15 23,-2 q-8,11 -19,4" fill="none" stroke="#e7e7dc" stroke-width="2.5"/>`,
+ skyr:()=>bowl('#f7f7f1')+`<path d="M-14,0 q14,-12 26,0" fill="none" stroke="#e5e5da" stroke-width="2.5"/><circle cx="8" cy="8" r="2" fill="#e5e5da"/>`,
+ cottage:()=>bowl('#fbfaf3')+sc(22,31,20,(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${2.5+r()*2}" fill="#fff" stroke="#e7e4d6"/>`),
+ ricotta:()=>`<path d="M-24,6 C-26,-12 -6,-20 6,-18 C22,-15 26,0 20,12 C12,22 -18,20 -24,6Z" fill="#fdfcf6" stroke="#e7e4d6" stroke-width="1.5"/>`+sc(10,37,14,(x,y)=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#ece8d8"/>`),
+ tofu:()=>rep(8,i=>`<g transform="translate(${(i%3-1)*16},${Math.floor(i/3)*15-14}) rotate(${i*9})"><rect x="-7" y="-7" width="14" height="14" rx="2" fill="#f0e3bf" stroke="#d6c393"/><rect x="-7" y="-7" width="14" height="5" rx="2" fill="#d9b874"/></g>`),
+ whey:()=>`<rect x="25" y="-6" width="10" height="12" rx="5" fill="none" stroke="#cfcfc8" stroke-width="3"/><circle r="25" fill="#fff" stroke="#cfcfc8" stroke-width="3"/><circle r="20" fill="#d3b98b"/><circle r="12" cx="-3" cy="-3" fill="#e2cfaa"/>`,
+ rice:()=>mound('#f6f3ea','#e2dccc')+sc(40,3,22,(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="1.3" transform="rotate(${r()*180} ${x} ${y})" fill="#fff" stroke="#ddd6c3" stroke-width=".5"/>`),
+ brownrice:()=>mound('#d9c59a','#c4ad7c')+sc(40,4,22,(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="1.4" transform="rotate(${r()*180} ${x} ${y})" fill="#e7d6ad" stroke="#bfa46f" stroke-width=".5"/>`),
+ quinoa:()=>mound('#eee0bd','#d9c79b')+sc(60,9,23,(x,y,r)=>`<circle cx="${x}" cy="${y}" r="1.4" fill="${r()>.8?'#c45a3c':'#f8edd2'}"/>`),
+ pasta:()=>`<circle r="27" fill="#c9965e"/>`+rep(6,i=>`<circle r="${4+i*4}" fill="none" stroke="${i%2?'#d8a86c':'#b98149'}" stroke-width="3.5" stroke-dasharray="${20+i*6} 6" transform="rotate(${i*40})"/>`)+`<path d="M-6,-4 l3,-4 l3,4 M8,8 l3,-4 l3,4" stroke="#4e8b3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+ sweet:()=>[[-18,-16],[0,-18],[18,-14],[-20,2],[-2,0],[17,4],[-10,18],[9,19]].map(([x,y],i)=>`<g transform="translate(${x},${y}) rotate(${i*13})"><rect x="-8" y="-8" width="16" height="16" rx="3.5" fill="#dc6f28"/><rect x="-8" y="-8" width="16" height="6" rx="3" fill="#f39b5b"/><rect x="-8" y="6" width="16" height="2.5" rx="1" fill="#9b4517"/></g>`).join(''),
+ potato:()=>[[-14,-10],[12,-12],[-6,12],[18,12]].map(([x,y],i)=>`<g transform="translate(${x},${y}) rotate(${i*40})"><ellipse rx="14.5" ry="10.5" fill="#e9c062" stroke="#b8892f" stroke-width="2"/><ellipse rx="9" ry="5" cx="-2" cy="-2" fill="#f6dc93"/><circle cx="5" cy="3" r="1.3" fill="#a87a2a"/></g>`).join('')+`<path d="M-4,-2 l2,-4 l2,4" stroke="#4e8b3a" stroke-width="2.5" fill="none"/>`,
+ pumpkin:()=>[[-16,-12],[6,-16],[20,0],[-14,10],[6,12]].map(([x,y],i)=>`<g transform="translate(${x},${y}) rotate(${i*28})"><path d="M-11,-8 h22 l-4,16 h-14z" fill="#ec8e2e"/><path d="M-11,-8 h22 l-1,4 h-20z" fill="#f8bd6e"/></g>`).join(''),
+ corn:()=>sc(60,13,25,(x,y,r)=>`<rect x="${x-2.5}" y="${y-2}" width="5" height="4.2" rx="1.5" fill="${r()>.3?'#f6cc35':'#fbe17a'}" stroke="#d9a915" stroke-width=".5"/>`),
+ lentils:()=>bowl('#7a5a33')+sc(70,15,22,(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.7" fill="${r()>.5?'#9b7443':'#6a4a26'}"/>`)+`<path d="M-6,-6 l3,-4 l3,4" stroke="#5a9b45" stroke-width="2.5" fill="none"/>`,
+ chickpeas:()=>sc(26,17,23,(x,y,r)=>`<circle cx="${x}" cy="${y}" r="5" fill="#e3bd74" stroke="#c49a4b" stroke-width="1"/><circle cx="${x-1.5}" cy="${y-1.5}" r="1.6" fill="#f2d89f"/>`),
+ beans:()=>bowl('#33241d')+sc(40,19,21,(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="2.6" transform="rotate(${r()*180} ${x} ${y})" fill="#1f1512"/><ellipse cx="${x-1}" cy="${y-1}" rx="1.4" ry=".8" fill="#5b4a43"/>`),
+ oats:()=>bowl('#e6d1a2')+sc(30,5,20,(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.2" ry="2" fill="#c9a96b"/>`),
+ bread:n=>rep(Math.min(3,n||1),i=>{const k=Math.min(3,n||1);return `<g transform="translate(${(i-(k-1)/2)*16},${i*4-4}) rotate(${-10+i*10})"><path d="M-17,16 V-6 C-22,-10 -20,-22 -8,-22 C-2,-26 2,-26 8,-22 C20,-22 22,-10 17,-6 V16Z" fill="#9a6232"/><path d="M-13,12 V-5 C-17,-9 -15,-18 -7,-18 C-2,-21 2,-21 7,-18 C15,-18 17,-9 13,-5 V12Z" fill="#d9b27a"/>${rep(7,j=>`<circle cx="${(j%3-1)*7}" cy="${-10+j*3.5}" r="1.3" fill="#8f6438"/>`)}</g>`}),
+ sourdough:n=>rep(Math.min(3,n||1),i=>{const k=Math.min(3,n||1);return `<g transform="translate(${(i-(k-1)/2)*18},${i*3-3}) rotate(${-8+i*10})"><ellipse rx="19" ry="15" fill="#8a5426"/><ellipse rx="15.5" ry="11.5" fill="#efdcb5"/>${[[-6,-3,3],[4,2,2.4],[7,-5,1.6],[-2,5,2]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.7}" fill="#d7bd8a"/>`).join('')}</g>`}),
+ granola:()=>bowl('#fbfbf6')+sc(18,11,20,(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${3+r()*3}" fill="${r()>.5?'#b47b3f':'#d6a660'}"/>`),
+ broccoli:()=>[[-14,-10],[10,-14],[-4,10],[18,8],[-20,12]].map(([x,y],i)=>`<g transform="translate(${x},${y}) rotate(${i*55})"><rect x="-2.5" y="0" width="5" height="12" rx="2" fill="#94c766"/><circle cx="-5" cy="-2" r="6" fill="#2f7a2d"/><circle cx="5" cy="-2" r="6" fill="#3d8c37"/><circle cx="0" cy="-8" r="6.5" fill="#4f9f45"/><circle cx="-1" cy="-10" r="2.5" fill="#79bd63"/></g>`).join(''),
+ asparagus:()=>rep(7,i=>`<g transform="translate(${-18+i*6},0) rotate(${-14+i*4})"><rect x="-2.6" y="-29" width="5.2" height="58" rx="2.6" fill="#66a34b"/><rect x="-.8" y="-26" width="1.5" height="52" fill="#93c975"/><path d="M-3,-29 q3,-9 6,0" fill="#3e6a2a"/><path d="M-2.6,-12 l3,-3 M-2.6,4 l3,-3" stroke="#4a7b33" stroke-width="1.2"/></g>`),
+ salad:()=>sc(13,13,22,(x,y,r)=>`<path transform="translate(${x},${y}) rotate(${r()*360})" d="M-12,0 C-6,-9 6,-9 12,0 C6,9 -6,9 -12,0Z" fill="${['#6fae3c','#9cce5b','#4f8f33'][Math.floor(r()*3)]}"/><path transform="translate(${x},${y})" d="M-8,0 h16" stroke="#cfe8a8" stroke-width="1"/>`),
+ spinach:()=>sc(12,21,22,(x,y,r)=>`<path transform="translate(${x},${y}) rotate(${r()*360})" d="M-11,0 C-6,-10 7,-10 11,0 C6,8 -6,8 -11,0Z" fill="${r()>.5?'#2f5f26':'#3f7a31'}"/>`)+`<circle cx="6" cy="-4" r="2" fill="#f2e7c3"/><circle cx="-8" cy="6" r="1.8" fill="#f2e7c3"/>`,
+ zucchini:()=>sc(9,25,20,(x,y)=>`<circle cx="${x}" cy="${y}" r="8.5" fill="#3f7d34"/><circle cx="${x}" cy="${y}" r="6.5" fill="#e3edb5"/><circle cx="${x}" cy="${y}" r="2.5" fill="#cddc8f"/>`),
+ greenbeans:()=>rep(9,i=>`<g transform="translate(${-16+i*4},${(i%3-1)*5}) rotate(${-30+i*7})"><rect x="-2.4" y="-24" width="4.8" height="48" rx="2.4" fill="${i%2?'#5f9e3f':'#4c8a33'}"/></g>`),
+ carrot:()=>sc(10,27,20,(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#f07c22"/><circle cx="${x}" cy="${y}" r="3.5" fill="#f9a85c"/>`),
+ pepper:()=>rep(7,i=>`<path transform="rotate(${-40+i*13})" d="M-24,${-2+i%2*3} C-8,-6 8,-6 24,${-2+i%2*3}" stroke="${i%3?'#d93025':'#f2a51c'}" stroke-width="6" fill="none" stroke-linecap="round"/>`),
+ cauliflower:()=>[[-12,-10],[10,-12],[-2,10],[18,10],[-20,10]].map(([x,y])=>`<g transform="translate(${x},${y})"><circle cx="-4" cy="0" r="6.5" fill="#f4efdc"/><circle cx="4" cy="0" r="6.5" fill="#efe8cf"/><circle cx="0" cy="-6" r="7" fill="#faf6e9"/><rect x="-2" y="5" width="4" height="7" fill="#b8cf8a"/></g>`).join(''),
+ mushroom:()=>sc(8,29,20,(x,y,r)=>`<g transform="translate(${x},${y}) rotate(${r()*360})"><path d="M-9,0 A9,8 0 0 1 9,0 Z" fill="#a77d58"/><rect x="-2.5" y="0" width="5" height="7" rx="2" fill="#e8d6bf"/></g>`),
+ tomato:()=>[[-12,-10],[12,-8],[-4,12],[16,12]].map(([x,y])=>`<g transform="translate(${x},${y})"><circle r="10" fill="#e1352b"/><circle r="7" fill="#f26b5c"/>${rep(4,i=>`<circle cx="${Math.cos(i*1.57)*3.5}" cy="${Math.sin(i*1.57)*3.5}" r="1.4" fill="#fbd0a8"/>`)}</g>`).join(''),
+ cucumber:()=>sc(9,33,20,(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#2e6b2a"/><circle cx="${x}" cy="${y}" r="6.8" fill="#dff0c7"/>${rep(3,i=>`<circle cx="${x+Math.cos(i*2.09)*2.5}" cy="${y+Math.sin(i*2.09)*2.5}" r="1" fill="#b7d79a"/>`)}`),
+ avocado:()=>rep(5,i=>`<g transform="translate(${-18+i*9},${i*2-4}) rotate(${18+i*6})"><path d="M-6,-19 C6,-19 9,0 6,17 C2,23 -4,21 -6,15 C-2,2 -2,-10 -6,-19Z" fill="#b5d36a" stroke="#3f5a22" stroke-width="2.5"/><path d="M-3,-14 C2,-12 4,0 3,12" stroke="#e1ec9e" stroke-width="2" fill="none"/></g>`),
+ oil:()=>`<path d="M-26,-10 C-14,-22 0,2 10,-8 C20,-18 28,0 18,12" fill="none" stroke="#c9a52a" stroke-width="5" stroke-linecap="round" opacity=".8"/><circle cx="-18" cy="12" r="3.2" fill="#d6b43a" opacity=".85"/><circle cx="6" cy="14" r="2.4" fill="#d6b43a" opacity=".85"/><circle cx="-4" cy="-2" r="1.6" fill="#fff6c8" opacity=".9"/>`,
+ olives:()=>sc(9,35,20,(x,y,r)=>`<g transform="translate(${x},${y}) rotate(${r()*180})"><ellipse rx="7" ry="5" fill="${r()>.5?'#6b7a2a':'#2b2a28'}"/><ellipse rx="2" ry="1.4" cx="2" fill="#c0392b"/></g>`),
+ pb:()=>`<path d="M-20,4 C-24,-13 -4,-20 9,-15 C23,-11 23,6 13,13 C2,19 -15,17 -20,4Z" fill="#a1652d"/><path d="M-9,-9 C0,-13 10,-9 13,-3" fill="none" stroke="#cd9259" stroke-width="3.5" stroke-linecap="round"/>`,
+ almondbutter:()=>`<path d="M-20,4 C-24,-13 -4,-20 9,-15 C23,-11 23,6 13,13 C2,19 -15,17 -20,4Z" fill="#b98656"/><path d="M-9,-9 C0,-13 10,-9 13,-3" fill="none" stroke="#dcb488" stroke-width="3.5" stroke-linecap="round"/>`,
+ almonds:()=>sc(11,17,20,(x,y,r)=>`<g transform="translate(${x},${y}) rotate(${r()*180})"><ellipse rx="7.5" ry="4.5" fill="#a8693a"/><path d="M-5,0 h9" stroke="#c98d5c" stroke-width="1.5"/></g>`),
+ walnuts:()=>sc(7,41,18,(x,y,r)=>`<g transform="translate(${x},${y}) rotate(${r()*360})"><path d="M-9,0 C-9,-8 9,-8 9,0 C9,8 -9,8 -9,0Z" fill="#b5844c"/><path d="M0,-6 V6 M-6,-2 q3,3 0,6 M6,-2 q-3,3 0,6" stroke="#7d5428" stroke-width="1.5" fill="none"/></g>`),
+ cashews:()=>sc(10,43,19,(x,y,r)=>`<path transform="translate(${x},${y}) rotate(${r()*360})" d="M-7,-3 C-7,-10 7,-10 7,-2 C7,4 2,6 0,3 C-2,0 -7,3 -7,-3Z" fill="#ead2a2" stroke="#c9a96a"/>`),
+ chia:()=>bowl('#f3eee2')+sc(80,47,22,(x,y,r)=>`<circle cx="${x}" cy="${y}" r=".9" fill="${r()>.5?'#3a3532':'#8b847c'}"/>`),
+ flax:()=>`<circle r="20" fill="#c9a575"/>`+sc(40,49,17,(x,y)=>`<circle cx="${x}" cy="${y}" r="1" fill="#8e6b3e"/>`),
+ choco:()=>`<g transform="rotate(-12)">${rep(6,i=>`<rect x="${-20+(i%3)*14}" y="${-14+Math.floor(i/3)*14}" width="13" height="13" rx="2" fill="#4a2a1b" stroke="#24120b" stroke-width="1.5"/><rect x="${-18+(i%3)*14}" y="${-12+Math.floor(i/3)*14}" width="9" height="3" rx="1" fill="#6b4130"/>`)}</g>`,
+ choco85:()=>`<g transform="rotate(10)">${rep(6,i=>`<rect x="${-20+(i%3)*14}" y="${-14+Math.floor(i/3)*14}" width="13" height="13" rx="2" fill="#2d170e" stroke="#140804" stroke-width="1.5"/><rect x="${-18+(i%3)*14}" y="${-12+Math.floor(i/3)*14}" width="9" height="3" rx="1" fill="#4a2a1b"/>`)}</g>`,
+ cocoa:()=>`<path d="M-24,10 C-20,-8 -6,-18 0,-18 C8,-18 20,-6 24,10Z" fill="#5c3320"/><path d="M-10,-6 C-4,-12 4,-12 8,-8" stroke="#7d4a33" stroke-width="3" fill="none"/>`,
+ banana:()=>[[-16,-10],[0,-15],[16,-8],[-10,8],[8,8],[-2,22],[20,18]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8.2" fill="#f7e8a6" stroke="#e2c867" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="2.2" fill="#d1b763"/>`).join(''),
+ berries:()=>{const c=['#3c2a7e','#7b1f86','#b31454','#2b1a66'];return sc(18,19,22,(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${4.6+r()*2}" fill="${c[Math.floor(r()*4)]}"/><circle cx="${x-1.5}" cy="${y-1.5}" r="1.2" fill="#fff" opacity=".35"/>`)},
+ blueberries:()=>sc(20,51,22,(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#3b4c8f"/><circle cx="${x}" cy="${y}" r="1.4" fill="#252f5c"/><circle cx="${x-1.8}" cy="${y-1.8}" r="1.1" fill="#c9d3f2" opacity=".6"/>`),
+ strawberry:()=>[[-14,-10],[10,-12],[-2,8],[18,10],[-18,14],[2,-24]].map(([x,y],i)=>`<g transform="translate(${x},${y}) rotate(${i*30-30})"><path d="M0,11 C-11,4 -11,-6 -4,-8 C-1,-9 1,-9 4,-8 C11,-6 11,4 0,11Z" fill="#df2f2f"/><circle cx="-3" cy="0" r=".9" fill="#fbe08c"/><circle cx="3" cy="2" r=".9" fill="#fbe08c"/><circle cx="0" cy="5" r=".9" fill="#fbe08c"/><path d="M-5,-8 l5,-4 l5,4" fill="#3f9142"/></g>`).join(''),
+ apple:()=>rep(5,i=>`<g transform="rotate(${i*72}) translate(0,-14)"><path d="M-12,0 C-12,-11 12,-11 12,0 C7,4 -7,4 -12,0Z" fill="#fff1d2" stroke="#c62828" stroke-width="3"/></g>`),
+ pear:()=>rep(4,i=>`<g transform="rotate(${i*90+20}) translate(0,-14)"><path d="M-11,2 C-12,-10 12,-10 11,2 C6,6 -6,6 -11,2Z" fill="#f8f1cf" stroke="#a7b83b" stroke-width="3"/></g>`),
+ orange:()=>`<circle r="26" fill="#f08a0c"/><circle r="22.5" fill="#fbb937"/>${rep(10,i=>`<path d="M0,0 L${Math.cos(i*.628)*22},${Math.sin(i*.628)*22}" stroke="#fde7a6" stroke-width="2"/>`)}<circle r="3" fill="#fde7a6"/>`,
+ mandarin:()=>rep(7,i=>`<g transform="rotate(${i*51}) translate(0,-14)"><path d="M-7,6 C-9,-6 -3,-10 0,-10 C3,-10 9,-6 7,6 C3,9 -3,9 -7,6Z" fill="#f7a128" stroke="#e5850f"/></g>`),
+ kiwi:()=>[[-12,-6],[12,6]].map(([x,y])=>`<g transform="translate(${x},${y})"><circle r="17" fill="#76ad3a" stroke="#6b4a2f" stroke-width="2.5"/><circle r="13" fill="#9bcb57"/><circle r="5.5" fill="#f1f7e0"/>${rep(12,i=>`<ellipse cx="${Math.cos(i*.52)*8.5}" cy="${Math.sin(i*.52)*8.5}" rx="1.3" ry=".7" transform="rotate(${i*30} ${Math.cos(i*.52)*8.5} ${Math.sin(i*.52)*8.5})" fill="#1d1d1d"/>`)}</g>`).join(''),
+ mango:()=>sc(9,53,20,(x,y,r)=>`<g transform="translate(${x},${y}) rotate(${r()*90})"><rect x="-7" y="-7" width="14" height="14" rx="3" fill="#f5a623"/><rect x="-7" y="-7" width="14" height="5" rx="2.5" fill="#fbc764"/></g>`),
+ pineapple:()=>rep(6,i=>`<g transform="rotate(${i*60}) translate(0,-14)"><path d="M-9,8 L0,-10 L9,8Z" fill="#f8d84a" stroke="#e3b51b" stroke-width="1.5"/></g>`),
+ grapes:()=>sc(16,55,20,(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#7c9a3c"/><circle cx="${x-2}" cy="${y-2}" r="1.8" fill="#c6dc8a"/>`),
+ watermelon:()=>rep(3,i=>`<g transform="rotate(${-30+i*30}) translate(0,6)"><path d="M-22,-6 A24,24 0 0 0 22,-6 Z" fill="#e8453c" stroke="#3a7d2c" stroke-width="3.5"/><circle cx="-6" cy="2" r="1.2" fill="#222"/><circle cx="6" cy="3" r="1.2" fill="#222"/></g>`),
+ dates:n=>rep(Math.min(6,n||2),i=>`<g transform="translate(${(i%3-1)*14},${Math.floor(i/3)*12-4}) rotate(${i*25})"><ellipse rx="9" ry="5" fill="#6b3a1e"/><path d="M-5,-2 q5,-3 10,0" stroke="#9a5c34" stroke-width="1.5" fill="none"/></g>`),
+ raisins:()=>sc(18,57,16,(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="3.5" ry="2.6" fill="#4b2a20"/>`),
+ honey:()=>`<path d="M-22,-8 L-11,6 L0,-8 L11,6 L22,-8" fill="none" stroke="#d9971b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="M-22,-8 L-11,6" stroke="#f6cd6a" stroke-width="1.5" fill="none" opacity=".8"/>`};
+let pid=0;
+function plateSVG(items,mk){const u='p'+(pid++),big=items.some(x=>x.role==='y');
+ const POS=big?{x:[66,82],y:[72,132],p:[134,74],c:[134,134],f:[104,106]}:items.some(x=>x.role==='x')?{x:[74,128],p:[76,74],c:[134,84],f:[132,138]}:{p:[74,84],c:[134,90],f:[102,144]};
+ const body=items.filter(x=>x.g>0).sort((a,b)=>(a.role==='f')-(b.role==='f')).map(x=>{const[cx,cy]=POS[x.role],s=Math.max(.6,Math.min(1.25,Math.sqrt(x.g/x.f.ref)))*(x.role==='f'?.72:x.role==='y'?.95:x.role==='x'&&big?1.05:1),n=x.f.hh?Math.round(x.g/x.f.hh[2]):1;return `<g transform="translate(${cx},${cy}) scale(${s.toFixed(2)})" filter="url(#${u}s)">${(DR[x.f.kind]||DR.almonds)(n)}</g>`}).join('');
+ return `<svg class="plate" viewBox="0 0 270 210" role="img" aria-label="${esc(items.filter(x=>x.g>0).map(x=>nm(x.f)).join(', '))}"><defs><radialGradient id="${u}g" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".8" stop-color="#f7f7f3"/><stop offset="1" stop-color="#e9e9e3"/></radialGradient><filter id="${u}s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".22"/></filter><clipPath id="${u}c"><circle cx="100" cy="100" r="90"/></clipPath></defs>
+ <rect width="270" height="210" rx="18" fill="#ebe5d9"/>${rep(14,i=>`<rect x="0" y="${i*15+6}" width="270" height="1.2" fill="#e2dbcd"/>`)}
+ <g transform="translate(12,4)"><path d="M4,40 v20 M10,40 v20 M16,40 v20 M10,60 v118" stroke="#9c9c96" stroke-width="3" stroke-linecap="round"/><path d="M4,40 q6,30 12,0" fill="none" stroke="#9c9c96" stroke-width="2"/></g>
+ <g transform="translate(250,4)"><path d="M0,40 C-8,60 -8,90 0,100 V178" stroke="#9c9c96" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+ <g transform="translate(35,5)"><ellipse cx="103" cy="108" rx="94" ry="92" fill="#000" opacity=".1"/><circle cx="100" cy="100" r="94" fill="url(#${u}g)" stroke="#deded8" stroke-width="1.5"/><circle cx="100" cy="100" r="76" fill="none" stroke="#ebebe5" stroke-width="2"/><g clip-path="url(#${u}c)">${body}</g></g></svg>`}
+
+const ROLE={p:['Proteína','Protein','#292929'],c:['Carbohidrato','Carb','#c5dd3a'],f:['Grasa','Fat','#a9a9a2'],x:['Fruta o verdura','Fruit or veg','#4f9a45'],y:['Verdura extra','Extra veg','#4f9a45']};
+const TIPS={des:['Si entrenás temprano, comé esto 60 a 90 minutos antes o justo después.','If you train early, eat this 60 to 90 minutes before or right after.'],med:['Buena colación para llevar: armala la noche anterior.','A good snack to take with you: pack it the night before.'],alm:['Cociná el doble de proteína y carbo, y guardá la mitad para mañana.','Cook double the protein and carbs, and save half for tomorrow.'],mer:['Si entrenás a la tarde, esta es tu comida pre-entreno.','If you train in the afternoon, this is your pre-workout meal.'],cen:['Cena liviana en grasas y con verdura para dormir mejor.','A dinner lighter in fat with veggies helps you sleep better.']};
+const MC=['#292929','#c5dd3a','#a9a9a2'];
+let shopDays=7;
+function plan(){const M=macros();pid=0;
+ setv('kcal',S.mode==='coach'?M.k:S.kcal);$('kcal').readOnly=S.mode==='coach';setv('kg',S.kg?F(S.kg,1):'');$('nm').value=S.nm;
+ $('goal').innerHTML=[['cut','Perder grasa','Lose fat'],['keep','Mantener','Maintain'],['gain','Ganar músculo','Build muscle']].map(([v,e,n])=>`<button data-g="${v}" aria-pressed="${S.goal===v}" ${S.mode==='coach'?'disabled':''}>${L(e,n)}</button>`).join('');
+ $('mode').innerHTML=[['auto','Calcular solos','Auto'],['coach','Los de mi coach','From my coach']].map(([v,e,n])=>`<button data-md="${v}" aria-pressed="${S.mode===v}">${L(e,n)}</button>`).join('');
+ $('cust').hidden=S.mode!=='coach';setv('cP',S.cm.p);setv('cC',S.cm.c);setv('cF',S.cm.f);
+ const meals=SHAREMAP().map(([mk,sh])=>{const t={p:M.p*sh,c:M.c*sh,f:M.f*sh,k:M.k*sh};return{mk,sh,t,it:solve(mk,t)}});
+ const day=[0,0,0,0,0,0];meals.forEach(m=>{m.v=[0,0,0,0,0,0];m.it.forEach(x=>vals(x.f,x.g).forEach((v,i)=>{day[i]+=v;m.v[i]+=v}))});
+ /* anillo de macros */
+ const kk=[M.p*4,M.c*4,M.f*9],tot=kk[0]+kk[1]+kk[2]||1;let acc=0;
+ const ring=`<svg viewBox="0 0 120 120" class="ring" aria-hidden="true">${kk.map((k,i)=>{const len=k/tot*100,o=acc;acc+=len;return `<circle cx="60" cy="60" r="48" pathLength="100" fill="none" stroke="${['#f4f4f2','#c5dd3a','#8d8d86'][i]}" stroke-width="16" stroke-dasharray="${Math.max(0,len-1)} ${100-len+1}" stroke-dashoffset="${-o}" transform="rotate(-90 60 60)"/>`}).join('')}</svg>`;
+ const acc2=Math.round(day[3]/M.k*1000)/10;
+ $('mac').innerHTML=`<div class="rw">${ring}<div class="rc"><b>${F(M.k)}</b><span>kcal</span></div></div><div class="mx">${[['Proteína','Protein',M.p,kk[0],day[0],0],['Carbohidratos','Carbs',M.c,kk[1],day[1],1],['Grasas','Fat',M.f,kk[2],day[2],2]].map(([e,n,g,k,d,i])=>`<div class="mrow"><i style="background:${['#f4f4f2','#c5dd3a','#8d8d86'][i]}"></i><div><strong>${F(g)} g</strong><span>${L(e,n)}</span></div><em>${F(k/tot*100)} %</em></div>`).join('')}
+ <div class="facts"><span><b>${S.kg&&M.p?F(M.p/S.kg,1):'–'}</b> ${L('g de proteína por kg','g protein per kg')}</span><span><b>${F(day[5])} g</b> ${L('de fibra','fiber')}</span><span><b>${F(day[4])} g</b> ${L('de azúcares, casi todos de fruta','sugars, mostly from fruit')}</span><span><b>${M.k?F(acc2,1):0} %</b> ${L('del objetivo con estas cantidades','of target with these amounts')}</span></div></div>`;
+ /* línea del día */
+ $('tline').innerHTML=meals.map(m=>`<a href="#m-${m.mk}" style="flex:${m.v[3]||1}"><span>${TPL[m.mk].t}</span><b>${L(TPL[m.mk].es,TPL[m.mk].en)}</b><small>${F(m.v[3])} kcal</small></a>`).join('');
+ const fh=document.activeElement?.dataset?.sl;
+ $('meals').innerHTML=meals.map(m=>{const T=TPL[m.mk],v=m.v,mk=[v[0]*4,v[1]*4,v[2]*9],ms=mk[0]+mk[1]+mk[2]||1,d=Math.round(v[3]-m.t.k);
+  return `<article class="meal" id="m-${m.mk}"><div class="pl">${plateSVG(m.it,m.mk)}</div><div class="mb"><div class="mt"><div><small>${T.t} · ${F(m.sh*100)} % ${L('del día','of the day')}</small><h3>${L(T.es,T.en)}</h3></div><div class="mk"><b>${F(v[3])}</b> kcal<span class="${Math.abs(d)<=m.t.k*.04?'ok':''}">${Math.abs(d)<=m.t.k*.04?L('en objetivo','on target'):(d>0?'+':'')+F(d)+' kcal'}</span></div></div>
+  <div class="sbar">${mk.map((k,i)=>`<i style="width:${k/ms*100}%;background:${MC[i]}"></i>`).join('')}</div><p class="mm"><span><i style="background:${MC[0]}"></i>P ${F(v[0])} g</span><span><i style="background:${MC[1]}"></i>C ${F(v[1])} g</span><span><i style="background:${MC[2]}"></i>${L('G','F')} ${F(v[2])} g</span><span>${L('Fibra','Fiber')} ${F(v[5])} g</span></p>
+  <div class="items">${m.it.map(x=>`<div class="it"><div class="ih"><i style="background:${ROLE[x.role][2]}"></i><small>${L(ROLE[x.role][0],ROLE[x.role][1])}</small></div><div class="ig"><b>${x.g?F(x.g)+' g':'–'}</b><span>${x.g?hh(x.f,x.g):L('No hace falta','Not needed')}${x.g&&x.f.rf?` · ${F(Math.round(x.g*x.f.rf/5)*5)} g ${L('en crudo','raw')}`:''}</span></div><select data-sl="${m.mk+x.i}" aria-label="${L(ROLE[x.role][0],ROLE[x.role][1])}, ${L(T.es,T.en)}">${T.s[x.i][1].map(id=>`<option value="${id}" ${id===x.f.id?'selected':''}>${esc(nm(FOOD[id]))}</option>`).join('')}</select></div>`).join('')}</div>
+  <p class="tip">${L(...TIPS[m.mk])}</p></div></article>`}).join('');
+ if(fh)document.querySelector(`[data-sl="${fh}"]`)?.focus();
+ /* lista de compras */
+ const sh={};meals.forEach(m=>m.it.forEach(x=>{if(x.g){sh[x.f.id]=(sh[x.f.id]||0)+x.g}}));
+ $('sdays').innerHTML=[3,5,7].map(n=>`<button data-d="${n}" aria-pressed="${shopDays===n}">${n} ${L('días','days')}</button>`).join('');
+ $('shop').innerHTML=Object.keys(CAT).map(c=>{const r=Object.entries(sh).filter(([id])=>FOOD[id].cat===c);if(!r.length)return '';return `<div class="sc2"><h4><i style="background:${CAT[c][2]}"></i>${L(CAT[c][0],CAT[c][1])}</h4>${r.map(([id,g])=>{const f=FOOD[id],tg=g*shopDays,raw=f.rf?tg*f.rf:tg;return `<label class="sl"><input type="checkbox"><span>${esc(nm(f))}</span><b>${raw>=1000?F(raw/1000,2)+' kg':F(Math.round(raw/10)*10)+' g'}</b>${f.hh&&UNIT.has(id)?`<small>${hh(f,tg)}</small>`:f.rf?`<small>${L('en crudo','raw')}</small>`:''}</label>`}).join('')}</div>`}).join('');
+ const wl=S.kg?Math.round(S.kg*35/250)*250/1000:2.5,gl=Math.round(wl/.25);
+ $('sup').innerHTML=[[L('Agua','Water'),`${F(wl,2)} L`,`<div class="drink">${rep(Math.min(14,gl),i=>`<i></i>`)}</div><p class="m">${L(`${gl} vasos de 250 ml por día${S.kg?' (35 ml por kg)':''}. Sumá 500 a 750 ml por cada hora de entrenamiento.`,`${gl} glasses of 250 ml a day${S.kg?' (35 ml per kg)':''}. Add 500 to 750 ml for every hour of training.`)}</p>`],
+  [L('Electrolitos','Electrolytes'),L('1 porción','1 serving'),`<p class="m">${L('Sin azúcar, en entrenos de más de 60 a 75 minutos, con calor o si sudás mucho. Un día normal no hacen falta.','Sugar-free, on sessions over 60 to 75 minutes, in the heat or if you sweat a lot. Not needed on a normal day.')}</p>`],
+  [L('Creatina','Creatine'),'3–5 g',`<p class="m">${L('Monohidrato, todos los días, con cualquier comida y también los días de descanso. No hace falta carga.','Monohydrate, every day, with any meal, rest days included. No loading phase needed.')}</p>`],
+  [L('Proteína en polvo','Protein powder'),'1 scoop',`<p class="m">${L('Unos 23 g de proteína. Usala cuando no llegás con comida, por ejemplo después de entrenar.','About 23 g of protein. Use it when food alone doesn\'t get you there, for example after training.')}</p>`]].map(([a,b,c])=>`<div class="panel"><h3>${a}</h3><div class="v">${b}</div>${c}</div>`).join('');
+ $('guide').innerHTML=[[L('Pesá en cocido','Weigh it cooked'),L('Los gramos del plan son del alimento cocido. Al lado te damos el peso en crudo para cocinar. La avena, el pan, los frutos secos y las frutas se pesan como vienen.','Plan grams are for cooked food. We show the raw weight next to it so you can cook. Oats, bread, nuts and fruit are weighed as they come.')],[L('Intercambiá sin culpa','Swap freely'),L('Cambiá cualquier alimento en el menú del plato y las cantidades se ajustan para que sigas en tus macros.','Swap any food in the plate menu and the amounts adjust so you stay on your macros.')],[L('Si comés afuera','Eating out'),L('Proteína del tamaño de tu palma, carbo del tamaño de tu puño, grasa del tamaño de tu pulgar y medio plato de verdura.','Protein the size of your palm, carbs the size of your fist, fat the size of your thumb and half a plate of veggies.')],[L('Alrededor del entreno','Around training'),L('Carbo y proteína 1 a 3 horas antes. Después, 20 a 40 g de proteína en la comida siguiente.','Carbs and protein 1 to 3 hours before. Afterwards, 20 to 40 g of protein at your next meal.')]].map(([a,b],i)=>`<div class="panel"><span class="gi">${i+1}</span><h3>${a}</h3><p class="m">${b}</p></div>`).join('')}
+const setv=(i,v)=>{const e=$(i);if(document.activeElement!==e)e.value=v??''};
+$('kcal').oninput=e=>{const v=num(e.target.value);if(v>=800&&v<=6000){S.kcal=Math.round(v);save();plan()}};$('kcal').onchange=e=>{const v=num(e.target.value);S.kcal=Math.round(Math.min(6000,Math.max(800,v||S.kcal)));e.target.value=S.kcal;save();plan()};
+$('kg').onchange=e=>{const v=num(e.target.value);S.kg=v>=30&&v<=300?v:0;save();plan()};$('nm').onchange=e=>{S.nm=+e.target.value;save();plan()};
+$('goal').onclick=e=>{const b=e.target.closest('[data-g]');if(b){S.goal=b.dataset.g;save();plan()}};$('mode').onclick=e=>{const b=e.target.closest('[data-md]');if(b){S.mode=b.dataset.md;save();plan()}};
+for(const[i,k]of[['cP','p'],['cC','c'],['cF','f']])$(i).oninput=e=>{S.cm[k]=Math.round(num(e.target.value));save();plan()};
+$('meals').onchange=e=>{const s=e.target.closest('[data-sl]');if(s){S.pick[s.dataset.sl]=s.value;save();plan()}};
+$('sdays').onclick=e=>{const b=e.target.closest('[data-d]');if(b){shopDays=+b.dataset.d;plan()}};
+
+/* ================= TABLA ================= */
+let tq='',tc='all',per=false,sortK=null,sortD=1;
+const planK=()=>S.mode==='coach'?macros().k:S.kcal;
+const portion=f=>S.over[f.id]??roundG(f,f.ref*planK()/2000);
+function table(){const K=planK();setv('tK',K);$('tK').readOnly=S.mode==='coach';
+ /* intercambios */
+ const EX=[['pro',0,25,L('Proteína','Protein'),L('para 25 g de proteína','for 25 g of protein')],['carb',1,30,L('Carbohidratos','Carbs'),L('para 30 g de carbos','for 30 g of carbs')],['fat',2,10,L('Grasas','Fats'),L('para 10 g de grasa','for 10 g of fat')],['fruit',1,15,L('Frutas','Fruit'),L('para 15 g de carbos','for 15 g of carbs')]];
+ $('ex').innerHTML=EX.map(([c,i,g,t,s])=>`<div class="panel"><div class="eh"><i style="background:${CAT[c][2]}"></i><h3>${t}</h3></div><small>${s}</small><ul>${FD.filter(f=>f.cat===c&&f.m[i]>0).map(f=>({f,g:g/f.m[i]*100})).filter(x=>x.g<400).sort((a,b)=>a.f.m[3]*a.g-b.f.m[3]*b.g).slice(0,7).map(x=>`<li><span>${esc(nm(x.f))}</span><b>${F(Math.round(x.g/5)*5)} g</b><em>${F(x.f.m[3]*x.g/100)} kcal</em></li>`).join('')}</ul></div>`).join('');
+ $('tC').innerHTML=[['all','Todos','All','#fff'],...Object.entries(CAT).map(([k,v])=>[k,...v])].map(([k,e,n,col])=>`<button data-c="${k}" aria-pressed="${tc===k}">${k!=='all'?`<i style="background:${col}"></i>`:''}${L(e,n)}</button>`).join('');
+ $('tPer').textContent=per?L('Ver por porción','Show per portion'):L('Ver por 100 g','Show per 100 g');
+ const cols=[['n',L('Alimento','Food')],['g',L('Porción (g)','Portion (g)')],['r',L('En crudo (g)','Raw (g)')],['h',L('Medida casera','Household measure')],['k','Kcal'],['p',L('Proteína','Protein')],['c',L('Carbos','Carbs')],['f',L('Grasas','Fat')],['s',L('Azúcares','Sugars')],['b',L('Fibra','Fiber')]];
+ $('tH').innerHTML='<tr>'+cols.map(([k,t])=>`<th aria-sort="${sortK===k?(sortD>0?'ascending':'descending'):'none'}"><button data-s="${k}">${t}${sortK===k?(sortD>0?' ↑':' ↓'):''}</button></th>`).join('')+'</tr>';
+ const q=tq.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ let rows=FD.filter(f=>(tc==='all'||f.cat===tc)&&(!q||(f.es+' '+f.en).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))).map(f=>{const g=portion(f),v=vals(f,per?100:g);return{f,g,v}});
+ const key={n:r=>nm(r.f),g:r=>r.g,r:r=>r.g*(r.f.rf||1),h:r=>r.g,k:r=>r.v[3],p:r=>r.v[0],c:r=>r.v[1],f:r=>r.v[2],s:r=>r.v[4],b:r=>r.v[5]};
+ const mx=[3,0,1,2,4,5].map(i=>Math.max(1,...rows.map(r=>r.v[i])));
+ const lb=cols.map(c=>c[1]);const tr=r=>`<tr><td><i class="dot" style="background:${CAT[r.f.cat][2]}"></i>${esc(nm(r.f))}${r.f.add?`<span class="add">${L('agreg.','added')}</span>`:''}</td><td data-l="${lb[1]}" class="${S.over[r.f.id]!=null?'ed':''}"><input data-o="${r.f.id}" inputmode="decimal" value="${r.g}" aria-label="${esc(nm(r.f))} g"></td><td data-l="${lb[2]}">${r.f.rf?F(Math.round(r.g*r.f.rf/5)*5):'–'}</td><td data-l="${lb[3]}">${hh(r.f,r.g)||'–'}</td>${[3,0,1,2,4,5].map((i,j)=>`<td data-l="${lb[4+j]}" class="${j===1?'hp':''}"><span class="cb" style="--w:${r.v[i]/mx[j]*100}%"></span>${F(r.v[i],i===3?0:1)}</td>`).join('')}</tr>`;
+ const fo=document.activeElement?.dataset?.o;
+ if(sortK){rows.sort((a,b)=>{const x=key[sortK](a),y=key[sortK](b);return(typeof x==='string'?x.localeCompare(y):x-y)*sortD});$('tB').innerHTML=rows.map(tr).join('')}
+ else $('tB').innerHTML=Object.keys(CAT).map(c=>{const r=rows.filter(x=>x.f.cat===c);return r.length?`<tr class="cat"><td colspan="10"><i class="dot" style="background:${CAT[c][2]}"></i>${L(CAT[c][0],CAT[c][1])} · ${r.length}</td></tr>`+r.map(tr).join(''):''}).join('')+(tc==='all'&&!q?`<tr class="cat"><td colspan="10">${L('Hidratación y suplementos','Hydration and supplements')}</td></tr>`+[[L('Agua','Water'),`${F(S.kg?Math.round(S.kg*35/250)*.25:2.5,2)} L ${L('por día','a day')}`],[L('Electrolitos sin azúcar','Sugar-free electrolytes'),L('1 porción en entrenos largos o con calor','1 serving on long or hot sessions')],[L('Creatina monohidrato','Creatine monohydrate'),L('3–5 g por día','3–5 g a day')]].map(([a,b])=>`<tr><td>${a}</td><td colspan="3" style="text-align:left">${b}</td><td>0</td><td colspan="5"></td></tr>`).join(''):'');
+ if(!rows.length)$('tB').innerHTML=`<tr><td colspan="10" style="text-align:left">${L('No hay alimentos con ese nombre.','No foods match that name.')}</td></tr>`;
+ if(fo){const e=document.querySelector(`[data-o="${fo}"]`);if(e){e.focus();const l=e.value.length;e.setSelectionRange?.(l,l)}}
+ $('tN').textContent=`${FD.length} ${L('alimentos naturales','whole foods')}`;table.rows=rows;table.cols=cols}
+$('tK').oninput=e=>{const v=num(e.target.value);if(v>=800&&v<=6000){S.kcal=Math.round(v);save();table()}};
+$('tQ').oninput=e=>{tq=e.target.value;table()};$('tC').onclick=e=>{const b=e.target.closest('[data-c]');if(b){tc=b.dataset.c;table()}};
+$('tH').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;if(sortK===k){if(sortD<0)sortK=null;sortD=-sortD}else{sortK=k;sortD=k==='n'?1:-1}table()};
+$('tB').onchange=e=>{const i=e.target.dataset.o;if(!i)return;const v=num(e.target.value);if(v)S.over[i]=Math.round(v*10)/10;else delete S.over[i];save();table()};
+$('tPer').onclick=()=>{per=!per;table()};$('tReset').onclick=()=>{S.over={};save();table();toast(L('Listo','Done'))};
+$('tCopy').onclick=()=>{const n=x=>(+x).toLocaleString(loc(),{maximumFractionDigits:1,useGrouping:false});const t=[table.cols.map(c=>c[1]).join('\t'),...table.rows.map(r=>[nm(r.f),n(r.g),r.f.rf?n(Math.round(r.g*r.f.rf/5)*5):'',hh(r.f,r.g),n(r.v[3]),n(r.v[0]),n(r.v[1]),n(r.v[2]),n(r.v[4]),n(r.v[5])].join('\t'))].join('\n');copy(t)};
+
+/* ================= HÁBITOS ================= */
+const H=()=>S.h,hn=h=>h.n??(h.b!=null?BASE[h.b][en()?1:0]:''),pn=p=>PIL[p]?.[en()?1:0]??'';
+const startD=()=>H().start?parse(H().start):monday(today()),weekOf=d=>Math.floor((d-startD())/864e5/7)+1,curWeek=()=>Math.max(1,weekOf(today())),maxWeek=()=>Math.max(12,curWeek());
+const active=w=>H().habits.filter(h=>(+h.from||1)<=w),isOn=(ds,id)=>(H().checks[ds]||[]).includes(id);
+const DIA=()=>en()?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const dl=(d,o)=>d.toLocaleDateString(loc(),o),cap=s=>s[0].toUpperCase()+s.slice(1);
+function toggle(ds,id){const a=H().checks[ds]||[];const i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);H().checks[ds]=a;save();habits()}
+function wst(w){const s=add(startD(),(w-1)*7),hs=active(w),t=today();let on=0,pos=0;for(let j=0;j<7;j++){const d=add(s,j);if(d>t)break;pos+=hs.length;hs.forEach(h=>{if(isOn(iso(d),h.id))on++})}return{on,pos,pct:pos?Math.round(on/pos*100):null,start:s}}
+let view=today();
+function fillWeeks(){const o=[...Array(maxWeek())].map((_,k)=>`<option value="${k+1}">${L('Semana','Week')} ${k+1} · ${dl(add(startD(),k*7),{day:'numeric',month:'short'})}</option>`).join('');for(const i of['wsel','cweek']){const v=$(i).value;$(i).innerHTML=o;$(i).value=v&&+v<=maxWeek()?v:(i==='cweek'&&today().getDay()===1?Math.max(1,curWeek()-1):curWeek())}}
+function habits(){const t=today(),ds=iso(view),w=weekOf(view),hs=w>=1?active(w):[];
+ setv('hName',H().name);setv('hStart',H().start);
+ const st=wst(curWeek());$('wkPct').textContent=(st.pct??0)+' %';$('wkTxt').textContent=`${L('Constancia de la semana','This week\'s consistency')} ${curWeek()} · ${st.on} ${L('de','of')} ${st.pos}`;
+ $('dTitle').textContent=+view===+t?L('Hoy','Today'):+view===+add(t,-1)?L('Ayer','Yesterday'):cap(dl(view,{weekday:'long',day:'numeric',month:'short'}));$('dWeek').textContent=w>=1?`${L('Semana','Week')} ${w}`:L('Antes de empezar','Before you started');$('dNext').disabled=+view>=+t;
+ const fid=document.activeElement?.dataset?.h;
+ if(w<1){$('tlist').innerHTML=`<p class="empty">${L('Este día es anterior a tu fecha de inicio.','This day is before your start date.')}</p>`;$('dBar').style.width=0;$('dMsg').textContent=''}
+ else if(!hs.length){$('tlist').innerHTML=`<p class="empty">${L('No tenés hábitos activos. Sumalos en «Mis hábitos».','No active habits. Add them in "My habits".')}</p>`}
+ else{let on=0;$('tlist').innerHTML=hs.map(h=>{const v=isOn(ds,h.id);if(v)on++;return `<button class="ti" data-h="${esc(h.id)}" aria-pressed="${v}"><span class="bx">${v?'✓':''}</span><span>${esc(hn(h))}<small>${esc(pn(h.p))}</small></span>${(+h.from||1)>1&&w===+h.from?`<em>${L('Nuevo','New')}</em>`:'<span></span>'}</button>`}).join('');const p=Math.round(on/hs.length*100);$('dBar').style.width=p+'%';$('dMsg').textContent=`${on} ${L('de','of')} ${hs.length}`+(on===hs.length?L(' · día completo.',' · full day.'):p>=80?L(' · en la meta.',' · on target.'):on===0?L(' · tildá lo que hiciste hoy.',' · tick what you did today.'):L(' · cada uno suma.',' · every one counts.'))}
+ if(fid)document.querySelector(`.ti[data-h="${CSS.escape(fid)}"]`)?.focus();
+ const wv=+$('wsel').value||curWeek(),ws=wst(wv),wh=active(wv),col=Array(7).fill(0);
+ $('whead').innerHTML=`<tr><th>${L('Hábito','Habit')}</th>${DIA().map((d,j)=>`<th>${d} ${add(ws.start,j).getDate()}</th>`).join('')}</tr>`;
+ const fk=document.activeElement?.classList.contains('ck')?document.activeElement.dataset.k:null;
+ $('wbody').innerHTML=wh.map(h=>`<tr><td>${esc(hn(h))}</td>${DIA().map((d,j)=>{const x=add(ws.start,j),k=iso(x),v=isOn(k,h.id);if(v)col[j]++;return `<td><button class="ck" data-k="${k}|${esc(h.id)}" aria-pressed="${v}" ${x>t?'disabled':''} aria-label="${esc(hn(h))}, ${d} ${x.getDate()}">${v?'✓':''}</button></td>`}).join('')}</tr>`).join('')+`<tr class="tot"><td>${L('Total del día','Daily total')}</td>${col.map((c,j)=>`<td>${add(ws.start,j)>t?'–':c+'/'+wh.length}</td>`).join('')}</tr>`;
+ if(fk)document.querySelector(`.ck[data-k="${CSS.escape(fk)}"]`)?.focus();
+ $('wscore').textContent=ws.pos?`${ws.on} / ${ws.pos} · ${ws.pct} %`:L('Semana sin empezar','Week not started');
+ if(!$('hlist').contains(document.activeElement))$('hlist').innerHTML=H().habits.map((h,i)=>`<div class="he"><input data-i="${i}" data-f="n" value="${esc(hn(h))}" aria-label="${L('Hábito','Habit')}"><select data-i="${i}" data-f="p" aria-label="${L('Pilar','Pillar')}">${PIL.map((p,k)=>`<option value="${k}" ${k===+h.p?'selected':''}>${en()?p[1]:p[0]}</option>`).join('')}</select><select data-i="${i}" data-f="from" aria-label="${L('Desde la semana','From week')}">${[...Array(12)].map((_,k)=>`<option value="${k+1}" ${+h.from===k+1?'selected':''}>${L('Semana','Week')} ${k+1}</option>`).join('')}</select><button class="x" data-del="${i}" aria-label="${L('Borrar','Delete')} ${esc(hn(h))}">✕</button></div>`).join('')||`<p class="m">${L('Todavía no hay hábitos.','No habits yet.')}</p>`;
+ $('hadd').disabled=H().habits.length>=12;
+ $('phases').innerHTML=[[L('Semanas 1–4','Weeks 1–4'),L('Ordenar','Organize'),L('Pocos hábitos base, para que el día tenga forma. Primera medición en la semana 0.','A few base habits to give your day structure. First measurement in week 0.')],[L('Semanas 5–8','Weeks 5–8'),L('Construir','Build'),L('Los primeros ya salen sin pensar. Sumamos movimiento, verdura y organización. Medición en la semana 6.','The first ones are automatic now. We add movement, veggies and planning. Measurement in week 6.')],[L('Semanas 9–12','Weeks 9–12'),L('Sostener','Sustain'),L('Descanso y planificación: lo que hace que el cambio dure. Medición final en la semana 12.','Rest and planning: what makes the change last. Final measurement in week 12.')]].map(([a,b,c])=>`<div class="ph"><small>${a}</small><h4>${b}</h4><p class="m">${c}</p></div>`).join('');
+ $('rules').innerHTML=[[L('Todos los días','Every day'),[L('A la noche, abrí la app y tildá lo que hiciste.','At night, open the app and tick what you did.'),L('Sí o no, sin medias tintas.','Yes or no, no half measures.'),L('Si te olvidaste un día, completalo en la semana.','If you forgot a day, fill it in on the week.')]],[L('Semáforo','Traffic light'),[L('Verde: todo lo planificado.','Green: everything as planned.'),L('Amarillo (dormiste poco o estás muy cargado): entrenás más liviano y cumplís los hábitos base.','Yellow (poor sleep or very stressed): train lighter and hit your base habits.'),L('Rojo (enfermo o con dolor): descanso o caminata. Tildá lo que puedas.','Red (sick or in pain): rest or walk. Tick what you can.')]],[L('Nunca dos días seguidos','Never miss twice'),[L('Un día malo es normal. Dos seguidos es el principio de dejar.','One bad day is normal. Two in a row is how quitting starts.'),L('Si fallaste ayer, hoy hacé al menos la versión mínima.','If you missed yesterday, do at least the minimum today.'),L('Una semana floja no se compensa: se retoma el lunes.','Don\'t make up for a weak week: restart on Monday.')]]].map(([a,b])=>`<div class="panel"><h3>${a}</h3><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+$('tlist').onclick=e=>{const b=e.target.closest('.ti');if(b)toggle(iso(view),b.dataset.h)};
+$('wbody').onclick=e=>{const b=e.target.closest('.ck');if(b&&!b.disabled){const[k,id]=b.dataset.k.split('|');toggle(k,id)}};
+$('wsel').onchange=habits;$('dPrev').onclick=()=>{view=add(view,-1);habits()};$('dNext').onclick=()=>{if(view<today()){view=add(view,1);habits()}};
+$('hName').oninput=e=>{H().name=e.target.value;save()};$('hStart').onchange=e=>{if(e.target.value){H().start=e.target.value;save();fillWeeks();habits()}};
+$('hlist').oninput=e=>{const t=e.target;if(t.dataset.i==null)return;const h=H().habits[+t.dataset.i];if(t.dataset.f==='n'){h.n=t.value}else h[t.dataset.f]=+t.value;save()};
+$('hlist').onchange=()=>{$('hlist').blur?.();habits()};
+$('hlist').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const h=H().habits.splice(+b.dataset.del,1)[0];Object.values(H().checks).forEach(a=>{const i=a.indexOf(h.id);if(i>=0)a.splice(i,1)});save();document.activeElement.blur();habits()};
+$('hadd').onclick=()=>{if(H().habits.length>=12)return;H().habits.push({id:nid(),n:L('Nuevo hábito','New habit'),p:4,from:Math.min(12,curWeek())});save();habits();const ins=$('hlist').querySelectorAll('input');ins[ins.length-1]?.select()};
+$('hreset').onclick=()=>{const b=$('hreset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=L('Tocá de nuevo para confirmar','Tap again to confirm');setTimeout(()=>{b.dataset.c='';staticText()},4000);return}H().habits=baseHabits();H().checks={};b.dataset.c='';save();staticText();habits()};
+
+/* ================= PROGRESO ================= */
+const MF=()=>[['peso',L('Peso','Weight'),'kg'],['cin',L('Cintura','Waist'),'cm'],['cad',L('Cadera','Hips'),'cm'],['mus',L('Muslo','Thigh'),'cm'],['bra',L('Brazo','Arm'),'cm']];
+const SC=()=>[['sue',L('Sueño','Sleep')],['ene',L('Energía','Energy')],['ham',L('Hambre','Hunger')],['est',L('Estrés','Stress')]];
+function prog(){const t=today(),cw=curWeek(),ws=[...Array(cw)].map((_,k)=>wst(k+1));
+ let streak=0;for(let d=new Date(t);;d=add(d,-1)){const w=weekOf(d);if(w<1)break;const hs=active(w);if(!hs.length)break;const on=hs.filter(h=>isOn(iso(d),h.id)).length;if(on/hs.length>=.8)streak++;else if(+d!==+t)break}
+ const tot=ws.reduce((a,s)=>a+s.on,0),pos=ws.reduce((a,s)=>a+s.pos,0),hit=ws.filter(s=>s.pct>=80).length,best=ws.reduce((m,s,k)=>s.pct!=null&&(m==null||s.pct>ws[m].pct)?k:m,null);
+ $('kpis').innerHTML=[['hi',L('Racha en la meta','Streak on target'),`${streak} ${L(streak===1?'día':'días',streak===1?'day':'days')}`,L('Días seguidos al 80 % o más','Days in a row at 80% or more')],['',L('Constancia total','Overall consistency'),(pos?Math.round(tot/pos*100):0)+' %',`${tot} ${L('hábitos tildados','habits ticked')}`],['',L('Mejor semana','Best week'),best==null?'–':`${L('Semana','Week')} ${best+1}`,best==null?L('Sin datos','No data'):ws[best].pct+' %'],['',L('Semanas en la meta','Weeks on target'),`${hit} ${L('de','of')} ${cw}`,L('Al 80 % o más','At 80% or more')]].map(k=>`<div class="panel ${k[0]}"><small>${k[1]}</small><b>${k[2]}</b><small>${k[3]}</small></div>`).join('');
+ $('wbars').innerHTML=ws.map((s,k)=>`<div class="br"><span>${L('S','W')}${k+1}</span><div class="bar"><i class="${s.pct>=80?'ok':''}" style="width:${s.pct||0}%"></i></div><b>${s.pct==null?'–':s.pct+' %'}</b></div>`).join('');
+ $('hbars').innerHTML=H().habits.map(h=>{let on=0,p=0;for(let d=new Date(startD());d<=t;d=add(d,1))if(weekOf(d)>=(+h.from||1)){p++;if(isOn(iso(d),h.id))on++}const pc=p?Math.round(on/p*100):null;return `<div class="br" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 50px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(hn(h))}</span><div class="bar"><i class="${pc>=80?'ok':''}" style="width:${pc||0}%"></i></div><b>${pc==null?'–':pc+' %'}</b></div>`}).join('');
+ meas();scales();checkin()}
+const nv=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isNaN(n)?null:n};
+function meas(){if($('mbody').contains(document.activeElement))return diffs();$('mhead').innerHTML=`<tr><th>${L('Fecha','Date')}</th>${MF().map(f=>`<th>${f[1]} (${f[2]})</th>`).join('')}<th>${L('Nota','Note')}</th><th></th></tr>`;
+ const r=H().meas.map((m,i)=>({m,i})).sort((a,b)=>(a.m.d||'').localeCompare(b.m.d||''));
+ $('mbody').innerHTML=r.length?r.map(({m,i})=>`<tr><td><input type="date" data-i="${i}" data-f="d" value="${esc(m.d)}" aria-label="${L('Fecha','Date')}"></td>${MF().map(f=>`<td><input inputmode="decimal" data-i="${i}" data-f="${f[0]}" value="${esc(m[f[0]])}" aria-label="${f[1]}"></td>`).join('')}<td><input class="tx" data-i="${i}" data-f="nota" value="${esc(m.nota)}" aria-label="${L('Nota','Note')}"></td><td><button class="x" data-del="${i}" aria-label="${L('Borrar medición','Delete measurement')}">✕</button></td></tr>`).join(''):`<tr><td colspan="8" style="text-align:left">${L('Todavía no hay mediciones.','No measurements yet.')}</td></tr>`;diffs()}
+function diffs(){const r=[...H().meas].sort((a,b)=>(a.d||'').localeCompare(b.d||''));$('diffs').innerHTML=MF().map(f=>{const v=r.map(m=>nv(m[f[0]])).filter(x=>x!=null);if(!v.length)return `<div><small>${f[1]}</small><b>–</b></div>`;const d=v.at(-1)-v[0];return `<div><small>${f[1]}</small><b>${F(v.at(-1),1)} <small>${f[2]}</small></b><small>${v.length>1?(d>0?'+':'')+F(d,1)+' '+f[2]+L(' desde el inicio',' since start'):L('Primera medición','First measurement')}</small></div>`}).join('')}
+$('mbody').oninput=e=>{const t=e.target;if(t.dataset.i==null)return;H().meas[+t.dataset.i][t.dataset.f]=t.value;save();diffs();checkin()};
+$('mbody').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;H().meas.splice(+b.dataset.del,1);save();b.blur();meas()};
+$('madd').onclick=()=>{H().meas.push({d:iso(today())});save();meas();$('mbody').querySelectorAll(`input[data-i="${H().meas.length-1}"]`)[1]?.focus()};
+const ciw=()=>{const w=$('cweek').value;return H().ci[w]??={}};
+function scales(){const c=ciw();$('scales').innerHTML=SC().map(s=>`<div style="margin-top:12px"><span class="m">${s[1]} · 1 ${L('a','to')} 5</span><div class="sc">${[1,2,3,4,5].map(n=>`<button data-s="${s[0]}" data-v="${n}" aria-pressed="${c[s[0]]==n}">${n}</button>`).join('')}</div></div>`).join('');['p1','p2','p3'].forEach(k=>setv(k,c[k]));setv('cnote',c.nota)}
+$('scales').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=ciw();c[b.dataset.s]=c[b.dataset.s]==b.dataset.v?null:+b.dataset.v;save();scales();checkin();$('scales').querySelector(`[data-s="${b.dataset.s}"][data-v="${b.dataset.v}"]`)?.focus()};
+['p1','p2','p3'].forEach(k=>$(k).oninput=e=>{ciw()[k]=e.target.value;save();checkin()});$('cnote').oninput=e=>{ciw().nota=e.target.value;save();checkin()};$('cweek').onchange=()=>{scales();checkin()};
+function checkin(){const w=+$('cweek').value||1,st=wst(w),c=H().ci[w]||{},hs=active(w),t=today(),M=macros();
+ const per=hs.map(h=>{let on=0,p=0;for(let j=0;j<7;j++){const d=add(st.start,j);if(d>t)break;p++;if(isOn(iso(d),h.id))on++}return{n:hn(h),on,p}}).filter(x=>x.p);
+ const ps=['p1','p2','p3'].map(k=>nv(c[k])).filter(x=>x!=null),avg=ps.length?F(ps.reduce((a,b)=>a+b,0)/ps.length,1):null,e6=add(st.start,6);
+ const Lx=[`${L('Check-in semana','Week')} ${w}${L('',' check-in')}${H().name?' · '+H().name:''}`,`${dl(st.start,{day:'numeric',month:'short'})} – ${dl(e6,{day:'numeric',month:'short'})}`,'',`${L('Plan','Plan')}: ${F(M.k)} kcal · P ${F(M.p)} g · C ${F(M.c)} g · ${L('G','F')} ${F(M.f)} g`,`${L('Hábitos','Habits')}: ${st.on}/${st.pos}${st.pct!=null?' ('+st.pct+' %)':''}`];
+ per.forEach(x=>Lx.push(`· ${x.n}: ${x.on}/${x.p}`));const b=[...per].sort((a,b)=>b.on-a.on)[0],wo=[...per].sort((a,b)=>a.on-b.on)[0];if(b&&wo&&b.n!==wo.n)Lx.push('',`${L('Lo que mejor salió','Went best')}: ${b.n}`,`${L('Lo que más costó','Hardest')}: ${wo.n}`);
+ Lx.push('',`${L('Peso promedio','Average weight')}: ${avg?avg+' kg':L('sin cargar','not logged')}`,SC().map(s=>`${s[1]}: ${c[s[0]]?c[s[0]]+'/5':'–'}`).join(' · '));
+ const mm=[...H().meas].sort((a,b)=>(a.d||'').localeCompare(b.d||'')).at(-1);if(mm){const v=MF().slice(1).filter(f=>nv(mm[f[0]])!=null).map(f=>`${f[1]} ${F(nv(mm[f[0]]),1)}`);if(v.length)Lx.push(`${L('Últimas medidas','Latest measurements')}: ${v.join(', ')} cm`)}
+ if(c.nota?.trim())Lx.push('',c.nota.trim());$('cout').textContent=Lx.join('\n')}
+$('ccopy').onclick=()=>copy($('cout').textContent);
+$('bcopy').onclick=()=>copy('TBS-APP:'+btoa(unescape(encodeURIComponent(JSON.stringify(S)))));
+$('brest').onclick=()=>{const t=$('bin').value.trim();try{if(t.startsWith('TBS-APP:'))S={...fresh(),...JSON.parse(decodeURIComponent(escape(atob(t.slice(8)))))};else{const o=JSON.parse(decodeURIComponent(escape(atob(t.replace(/^TBS-HABIT(O)?S:/,'')))));if(!Array.isArray(o.habits))throw 0;S.h=fromOld(o)}save();$('bin').value='';fillWeeks();render();toast(L('Copia restaurada','Backup restored'))}catch{toast(L('Esa copia no es válida. Revisá que esté completa.','That backup is not valid. Check it is complete.'))}};
+$('bwipe').onclick=()=>{const b=$('bwipe');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=L('Tocá de nuevo: borra todo','Tap again: deletes everything');setTimeout(()=>{b.dataset.c='';staticText()},4000);return}const lg=S.lang;S=fresh();S.lang=lg;save();b.dataset.c='';fillWeeks();render();toast(L('Todo borrado','Everything deleted'))};
+
+/* ================= ruteo ================= */
+let V='plan';
+function render(){staticText();({plan,alimentos:table,habitos:habits,progreso:prog})[V]()}
+function route(){const h=location.hash.slice(1);V=['plan','alimentos','habitos','progreso'].includes(h)?h:'plan';for(const v of['plan','alimentos','habitos','progreso'])$('v-'+v).hidden=v!==V;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+V?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(V==='habitos'||V==='progreso')fillWeeks();render();scrollTo(0,0)}
+$('lang').onclick=()=>{S.lang=en()?'es':'en';save();fillWeeks();render()};
+addEventListener('hashchange',route);route();
+}
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('/app/sw.js').catch(()=>{})})}
+</script>
+</body></html>
